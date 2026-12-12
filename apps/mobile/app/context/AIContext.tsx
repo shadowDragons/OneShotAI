@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react'
 import { Alert } from 'react-native'
 import { readPhotoDataURL } from '../utils/imageUtils'
+import { getGatewayToken, getGatewayURL } from '../utils/gatewayAccess'
 import {
   MessageType,
   getFunctionTypeConfig,
@@ -23,25 +24,38 @@ type AIContextType = {
 // 创建上下文
 const AIContext = createContext<AIContextType | undefined>(undefined)
 
-function getAIProxyURL(): string | undefined {
-  const address = process.env.EXPO_PUBLIC_AI_PROXY_URL?.trim()
-  // React Native 0.76 does not implement the standard URL getters.
-  if (address && /^https:\/\/[^\s/?#@\\]+\/[^\s?#\\]*$/.test(address)) {
-    return address
+async function loadGatewayAccess() {
+  const url = getGatewayURL()
+  if (!url) {
+    Alert.alert('AI 未配置', '请先配置受信任的 HTTPS AI 网关。')
+    throw new Error('AI gateway URL is not configured')
   }
+
+  const token = await getGatewayToken(url)
+  if (!token) {
+    Alert.alert('AI 访问令牌未配置', '请在应用设置中输入管理员发放的令牌。')
+    throw new Error('AI gateway token is not configured')
+  }
+
+  return { url, token }
 }
 
-async function requestCompletion(url: string, payload: object): Promise<string> {
+async function requestCompletion({ url, token }: { url: string; token: string }, payload: object): Promise<string> {
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 45_000)
   try {
     const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
       body: JSON.stringify(payload),
       signal: controller.signal,
     })
-    if (!response.ok) throw new Error('AI request failed')
+    if (!response.ok) {
+      if (response.status === 401) Alert.alert('访问令牌无效', '请在设置中更新 AI 网关令牌。')
+      if (response.status === 403) Alert.alert('权限不足', '当前令牌未开通生成图片权限。')
+      if (response.status === 429) Alert.alert('已达到使用频率或配额限制', '请稍后重试。')
+      throw new Error('AI request failed')
+    }
 
     const data = await response.json()
     const content = data?.choices?.[0]?.message?.content
@@ -81,14 +95,9 @@ export const AIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
 
   // 处理图片 - 将图片发送至AI进行分析并生成分析结果
   const processImage = async (imageUri: string, functionType: string): Promise<string> => {
-    const proxyURL = getAIProxyURL()
-    if (!proxyURL) {
-      Alert.alert('AI 未配置', '请先配置受信任的 HTTPS AI 网关。')
-      throw new Error('AI proxy is not configured')
-    }
-
     try {
       setIsLoading(true)
+      const gatewayAccess = await loadGatewayAccess()
 
       // 读取图片文件并转换为base64
       const imageDataURL = await readPhotoDataURL(imageUri)
@@ -128,7 +137,7 @@ export const AIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
         stream: false,
       }
 
-      return await requestCompletion(proxyURL, requestPayload)
+      return await requestCompletion(gatewayAccess, requestPayload)
     } finally {
       setIsLoading(false)
     }
@@ -136,17 +145,12 @@ export const AIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
 
   // 生成AI响应
   const generateResponse = async (prompt: string, functionType: string, imageUri?: string): Promise<string> => {
-    const proxyURL = getAIProxyURL()
-    if (!proxyURL) {
-      Alert.alert('AI 未配置', '请先配置受信任的 HTTPS AI 网关。')
-      throw new Error('AI proxy is not configured')
-    }
-
     try {
       setIsLoading(true)
+      const gatewayAccess = await loadGatewayAccess()
 
       // 构建消息数组
-      const apiMessages = messages.slice(-20).map(({ role, content }) => ({ role, content }))
+      const apiMessages = messages.slice(-20).map(({ role, content }) => ({ role, content: content.slice(0, 1_500) }))
 
       // 获取功能类型配置
       const typeConfig = getFunctionTypeConfig(functionType)
@@ -225,7 +229,7 @@ export const AIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
         max_tokens: 1000,
       }
 
-      return await requestCompletion(proxyURL, requestPayload)
+      return await requestCompletion(gatewayAccess, requestPayload)
     } finally {
       setIsLoading(false)
     }

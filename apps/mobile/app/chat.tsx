@@ -402,6 +402,7 @@ export default function ChatScreen() {
                     style={styles.inputField}
                     placeholder={messages.length > 0 ? '继续提问...' : '输入消息...'}
                     value={inputText}
+                    maxLength={15_900}
                     onChangeText={setInputText}
                     onSubmitEditing={handleSendMessage}
                     returnKeyType='send'

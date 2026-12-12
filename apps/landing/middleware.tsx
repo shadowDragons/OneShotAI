@@ -38,7 +38,7 @@ export async function middleware(request: NextRequest) {
 
   // 2. API 路由处理
   if (pathname.startsWith(API_PREFIX)) {
-    if (API_WHITELIST.some(path => pathname.startsWith(path))) {
+    if (pathname === '/api/ai/chat/completions' || API_WHITELIST.some(path => pathname.startsWith(path))) {
       // console.log('Whitelisted API path:', pathname)
       return
     }

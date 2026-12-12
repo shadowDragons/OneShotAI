@@ -26,7 +26,8 @@ const sections = Object.keys(groupedCards).map(theme => ({
 
 export default function HomeScreen() {
   // 获取订阅状态
-  const { isSubscriber } = useSubscription()
+  const { isSubscriber, purchasesReady } = useSubscription()
+  const requiresSubscription = purchasesReady && !isSubscriber
 
   // 处理功能选择
   const handleSelectFunction = (functionType: string) => {
@@ -52,7 +53,7 @@ export default function HomeScreen() {
           )}
         </View>
         <Text style={styles.featureDesc}>{item.description}</Text>
-        {item.isPro && !isSubscriber && (
+        {item.isPro && requiresSubscription && (
           <View style={styles.lockIconContainer}>
             <Ionicons name='lock-closed' size={18} color='#0080ff' />
           </View>

@@ -12,8 +12,28 @@ AI 一拍通是一个拍照答疑应用。这个仓库包含 Expo 客户端、Ne
 
 ## 本地配置
 
-- **移动端**，复制 [配置示例](apps/mobile/.env.example) 为 `.env.local`。AI 功能需要自己部署或控制的 HTTPS 网关。将 `EXPO_PUBLIC_AI_PROXY_URL` 设为接收 OpenAI 兼容请求的完整地址，例如 `https://gateway.example.com/v1/chat/completions`。模型密钥只配置在网关。客户端发送 JSON 请求，尚未接入网关用户认证。仅在受控网络中联调，正式提供服务前接入用户认证、请求体大小限制、配额和限流。生成图默认仅从网关的 HTTPS 主机加载，使用独立图片域名时，可填写逗号分隔的 `EXPO_PUBLIC_AI_IMAGE_HOSTS`。订阅为可选项，可填入自己项目的 RevenueCat 公开 SDK Key。
-- **官网**，复制 [配置示例](apps/landing/.env.example) 为 `.env.local`。首页和隐私政策可本地查看。管理页在未配置 Supabase 或未登录时会回到首页。服务角色密钥只用于服务端。公开部署前按安全报告完成服务接入与验证。
+- **移动端**，复制 [配置示例](apps/mobile/.env.example) 为 `.env.local`。将 `EXPO_PUBLIC_AI_PROXY_URL` 设为自建网关的完整 HTTPS 地址，在 iOS 或 Android 应用的「设置 → AI 网关」输入管理员发放的访问令牌。生成图默认从网关的 HTTPS 主机加载，使用独立图片域名时，可配置 `EXPO_PUBLIC_AI_IMAGE_HOSTS`。RevenueCat SDK Key 为可选配置。
+- **官网**，复制 [配置示例](apps/landing/.env.example) 为 `.env.local`。首页和隐私政策可本地查看。管理页在未配置 Supabase 或未登录时会回到首页。
+
+## AI 网关
+
+仓库提供 `POST /api/ai/chat/completions`。按下列步骤配置自建环境。
+
+1. 在自己的 Supabase 项目执行 [网关数据库迁移](apps/landing/sql/ai_gateway.sql)，在官网服务端配置 `NEXT_PUBLIC_SUPABASE_URL` 和 `SUPABASE_SERVICE_ROLE_KEY`。只有服务角色能调用配额函数。
+2. 在官网服务端配置 `AI_UPSTREAM_URL`、`AI_UPSTREAM_KEY` 和 `AI_UPSTREAM_TEXT_MODEL`。上游地址为固定的 HTTPS Chat Completions 端点。启用图像生成时，另填供应商兼容的 `AI_UPSTREAM_IMAGE_MODEL`。服务端密钥仅配置在官网服务端。
+3. 为每位使用者生成独立令牌，并把对应的 SHA-256 十六进制哈希写入 `ai_gateway_credentials.token_hash`，同时设置 `expires_at`。图像生成权限由 `allow_images` 控制，默认关闭。默认配额为每分钟 6 次、每天 60 次，按 UTC 计数。撤销时为对应记录设置 `revoked_at`。数据库只存哈希，令牌原文通过安全渠道交给使用者。
+4. 将移动端的网关地址设为部署域名加上 `/api/ai/chat/completions`。接入层需接受最多 7 MiB JSON 请求，同时为匿名流量设置连接和请求超时。使用者在设备上输入的令牌存入 Keychain 或 Android Keystore，绑定到所配置的网关地址。
+
+可用以下命令离线生成令牌和哈希：
+
+```sh
+oneshot_token="$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=\n')"
+printf '%s\n' "$oneshot_token"
+printf '%s' "$oneshot_token" | shasum -a 256
+unset oneshot_token
+```
+
+请求使用到期前的令牌并预扣配额。服务端按配置选择模型，校验图片与 JSON 大小，并限制输出 token。客户端购买状态保留在 RevenueCat。图像生成权限由网关管理员授予，购买和服务器授权的同步需由运营方配置。
 
 ## 来源
 

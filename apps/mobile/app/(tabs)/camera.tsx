@@ -14,7 +14,8 @@ const ALL_THEMES: Theme[] = Array.from(new Set(FUNCTION_TYPES.map(item => item.t
 
 export default function CameraScreen() {
   const params = useLocalSearchParams<{ functionType: string }>()
-  const { isSubscriber } = useSubscription()
+  const { isSubscriber, purchasesReady } = useSubscription()
+  const requiresSubscription = purchasesReady && !isSubscriber
   const insets = useSafeAreaInsets()
 
   const [permission, requestPermission] = useCameraPermissions()
@@ -53,7 +54,7 @@ export default function CameraScreen() {
   // 拍照方法
   const takePicture = async () => {
     // 检查当前功能是否需要会员权限
-    if (isProFeature(functionType) && !isSubscriber) {
+    if (isProFeature(functionType) && requiresSubscription) {
       Alert.alert('会员功能', `"${functionType}"功能仅对会员开放，请订阅后使用。`, [
         { text: '取消', style: 'cancel' },
         { text: '去订阅', onPress: () => router.push('/subscription' as any) },
@@ -87,7 +88,7 @@ export default function CameraScreen() {
   // 从相册选择照片
   const pickImage = async () => {
     // 检查当前功能是否需要会员权限
-    if (isProFeature(functionType) && !isSubscriber) {
+    if (isProFeature(functionType) && requiresSubscription) {
       Alert.alert('会员功能', `"${functionType}"功能仅对会员开放，请订阅后使用。`, [
         { text: '取消', style: 'cancel' },
         { text: '去订阅', onPress: () => router.push('/subscription' as any) },
@@ -143,7 +144,7 @@ export default function CameraScreen() {
   // 选择功能类型
   const handleSelectFunctionType = (type: Category) => {
     // 检查是否是会员功能
-    if (isProFeature(type) && !isSubscriber) {
+    if (isProFeature(type) && requiresSubscription) {
       Alert.alert('会员功能', `"${type}"功能仅对会员开放，请订阅后使用。要现在订阅吗？`, [
         {
           text: '稍后再说',
@@ -188,7 +189,7 @@ export default function CameraScreen() {
         </View>
         <Text style={styles.typeMenuItemDescription}>{item.description}</Text>
       </View>
-      {item.isPro && !isSubscriber && <Ionicons name='lock-closed' size={18} color='#0080ff' style={styles.lockIcon} />}
+      {item.isPro && requiresSubscription && <Ionicons name='lock-closed' size={18} color='#0080ff' style={styles.lockIcon} />}
     </TouchableOpacity>
   )
 

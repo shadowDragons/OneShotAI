@@ -1,14 +1,45 @@
-import { StyleSheet, View, Text, TouchableOpacity, SafeAreaView, ScrollView, StatusBar, Switch, Alert, ActivityIndicator, Linking } from 'react-native'
+import { StyleSheet, View, Text, TouchableOpacity, SafeAreaView, ScrollView, StatusBar, Switch, TextInput, Alert, ActivityIndicator, Linking } from 'react-native'
 import { Ionicons } from '@expo/vector-icons'
 import { Stack, router } from 'expo-router'
 import { useState, useEffect } from 'react'
-// 使用真实的RevenueCat
-import Purchases from 'react-native-purchases'
 // 使用订阅上下文
 import { useSubscription } from '../context/SubscriptionContext'
+import { clearGatewayToken, getGatewayToken, getGatewayURL, saveGatewayToken } from '../utils/gatewayAccess'
 
 export default function SettingsScreen() {
   const { isSubscriber, expirationDate, isLoading, restorePurchases } = useSubscription()
+
+  const gatewayURL = getGatewayURL()
+  const [gatewayToken, setGatewayToken] = useState('')
+  const [gatewayConfigured, setGatewayConfigured] = useState(false)
+  const [updatingGateway, setUpdatingGateway] = useState(false)
+
+  useEffect(() => {
+    if (!gatewayURL) return
+    getGatewayToken(gatewayURL).then(token => setGatewayConfigured(!!token)).catch(() => {})
+  }, [gatewayURL])
+
+  const updateGatewayAccess = async (remove = false) => {
+    if (!gatewayURL || updatingGateway) return
+
+    const token = gatewayToken.trim()
+    if (!remove && !/^[A-Za-z0-9_-]{43}$/.test(token)) {
+      Alert.alert('令牌格式有误', '请输入管理员发放的 43 字符令牌。')
+      return
+    }
+
+    setUpdatingGateway(true)
+    try {
+      if (remove) await clearGatewayToken()
+      else await saveGatewayToken(gatewayURL, token)
+      setGatewayToken('')
+      setGatewayConfigured(!remove)
+    } catch {
+      Alert.alert('无法更新令牌', '请在 iOS 或 Android 应用中重试。')
+    } finally {
+      setUpdatingGateway(false)
+    }
+  }
 
   // 处理订阅点击
   const handleSubscribePress = () => {
@@ -86,6 +117,32 @@ export default function SettingsScreen() {
                 </View>
               </TouchableOpacity>
             </View>
+
+            {gatewayURL && (
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>AI 网关</Text>
+                <Text style={styles.itemDesc}>{gatewayConfigured ? '已保存令牌' : '请输入管理员发放的访问令牌'}</Text>
+                <TextInput
+                  style={styles.tokenInput}
+                  accessibilityLabel='AI 网关令牌'
+                  placeholder='访问令牌'
+                  value={gatewayToken}
+                  onChangeText={setGatewayToken}
+                  secureTextEntry
+                  autoCapitalize='none'
+                  autoCorrect={false}
+                  editable={!updatingGateway}
+                />
+                <TouchableOpacity style={styles.settingItem} onPress={() => updateGatewayAccess()} disabled={updatingGateway || !gatewayToken.trim()}>
+                  <Text style={styles.itemTitle}>保存令牌</Text>
+                </TouchableOpacity>
+                {gatewayConfigured && (
+                  <TouchableOpacity style={styles.settingItem} onPress={() => updateGatewayAccess(true)} disabled={updatingGateway}>
+                    <Text style={styles.itemTitle}>清除设备上的令牌</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+            )}
 
             {/* 通用设置区域 */}
             <View style={styles.section}>
@@ -183,6 +240,14 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#666',
     marginBottom: 10,
+  },
+  tokenInput: {
+    backgroundColor: 'white',
+    borderRadius: 8,
+    marginVertical: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    color: '#333',
   },
   settingItem: {
     flexDirection: 'row',
