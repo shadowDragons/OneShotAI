@@ -9,7 +9,8 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "test": "jest --watchAll",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "postinstall": "patch-package --error-on-fail"
   },
   "jest": {
     "preset": "jest-expo"
@@ -64,10 +65,35 @@
     "jest": "^29.2.1",
     "jest-expo": "~54.0.18",
     "react-test-renderer": "19.1.0",
-    "typescript": "^5.3.3"
+    "typescript": "^5.3.3",
+    "patch-package": "^8.0.1"
   },
   "private": true,
   "overrides": {
-    "cross-spawn": "7.1.1"
+    "cross-spawn": "7.1.1",
+    "brace-expansion@1": "^1.1.21",
+    "fast-uri@3": "^3.1.9",
+    "js-yaml@3": "^3.15.2",
+    "minimatch@3": "^3.1.4",
+    "picomatch@2": "^2.3.2",
+    "postcss@8": "^8.5.23",
+    "source-map-js@1": "^1.2.2",
+    "ws@6": "^6.2.7",
+    "ws@8": "^8.23.0",
+    "react-native-markdown-display": {
+      "markdown-it": "^14.3.3"
+    },
+    "@expo/cli": {
+      "tar": "^8.0.2"
+    },
+    "metro": {
+      "image-size": "^2.0.3"
+    },
+    "query-string": {
+      "decode-uri-component": "^0.5.1"
+    }
+  },
+  "engines": {
+    "node": ">=22.13.0"
   }
 }

@@ -11,18 +11,18 @@
 
 ## 公开源码前
 
-1. 在模型服务商后台撤销两把旧 Key，并查看调用及计费记录。原移动端 `app/constants/FunctionTypes.ts` 第 445、451 行是同一把，原官网 `.env.local` 第 7 行是另一把。若历史安装包含旧 Key，撤销后需更换安装包。
+1. 在模型服务商后台撤销两把旧 Key，并查看调用及计费记录。移动端使用的 Key 位于原 `app/constants/FunctionTypes.ts` 第 445、451 行。官网使用的 Key 位于原 `.env.local` 第 7 行。若历史安装包含旧 Key，撤销后需更换安装包。
 2. 核查原 Supabase 项目的 RLS、Storage 权限及实际数据访问。原官网配置里出现的是 `anon` JWT，权限依赖 Supabase 的实际策略。
-3. 核实许可证。官网原模板 `fengyunzaidushi/ship-saas-one-click` 在 `cf87e36` 同时存在 MIT [LICENSE](apps/landing/LICENSE) 和 Commercial [包元数据](apps/landing/package.json)。移动端及 HTML 原型需由权利人指定许可证。头像、截图、插画等素材还需逐项确认许可或替换。[上游模板](https://github.com/fengyunzaidushi/ship-saas-one-click/tree/cf87e36)
+3. 核实许可证。官网原模板 `fengyunzaidushi/ship-saas-one-click` 在 `cf87e36` 同时存在 MIT [LICENSE](apps/landing/LICENSE) 和 Commercial [包元数据](apps/landing/package.json)。移动端及 HTML 原型需由权利人指定许可证。官网公开目录和模板资源目录里的 70 个图片文件中，65 个与上游模板逐字节一致。另 5 个为 `public/imgs/logo.png`、`public/imgs/section-1.png` 至 `section-3.png` 和 `public/og.png`。发布前需确认上游素材的再分发权，并核对这 5 个文件及移动端图标的来源。[上游模板](https://github.com/fengyunzaidushi/ship-saas-one-click/tree/cf87e36)
 
 ## 公开部署前
 
-- 官网 `pnpm audit --prod` 当前为 0 条严重、39 条高危告警。移动端 `npm audit --package-lock-only --omit=dev` 当前为 0 个严重、15 个高危依赖项。工具计数口径不同，告警包含传递依赖。上线前应根据运行入口继续核对和修复高危项。
+- 官网 `pnpm audit --prod` 为 0 条严重、0 条高危、21 条中危告警。移动端 `npm audit --package-lock-only --omit=dev` 为 0 个严重、0 个高危、22 个中危依赖项。两个工具的计数口径不同，告警包含传递依赖。
 - AI 网关由部署者提供。客户端目前没有网关用户身份验证。正式上线前应在网关接入身份验证、服务端会员校验、配额、请求体上限和限流，并核实模型服务商的留存和删除条款。
 - 上传后的对话保存在本地 SQLite。缓存图片可能由系统清理。删除本地会话无法撤回发往服务端的数据。真实账号、AI 网关、相机、相册和购买操作仍需联调和真机验证。
 
 ## 本地验证
 
 - 官网完成 Next.js 生产构建，Next.js 仍沿用原构建配置跳过类型检查。本地 HTTP 检查验证中英文首页、隐私政策、未登录管理页跳转。
-- 移动端通过 TypeScript、5 项 Jest 测试、Expo iOS 与 Android JavaScript 打包。
+- 移动端用 `npm ci` 验证安装补丁，查询参数的解析和序列化检查、TypeScript、5 项 Jest 测试、Expo iOS 与 Android JavaScript 打包均通过。
 - Gitleaks 检查合并版的 Git 提交。
