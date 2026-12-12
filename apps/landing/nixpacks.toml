@@ -1,5 +1,5 @@
 [phases.setup]
-providers = ["nodejs_18", "npm-9_x", "openssl", "curl", "wget"]
+providers = ["nodejs_22", "openssl", "curl", "wget"]
 
 [phases.install]
 cmds = ["npx --yes pnpm@9.5.0 install --frozen-lockfile"]
@@ -8,4 +8,4 @@ cmds = ["npx --yes pnpm@9.5.0 install --frozen-lockfile"]
 cmds = ["npm run build"]
 
 [start]
-cmd = "npm run start"
+cmd = "npm run serve"

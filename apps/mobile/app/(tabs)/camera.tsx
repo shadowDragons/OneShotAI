@@ -7,6 +7,7 @@ import { Link, router, useLocalSearchParams } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Category, FUNCTION_TYPES, isProFeature, Theme } from '../constants/FunctionTypes'
 import { useSubscription } from '../context/SubscriptionContext'
+import { selectPhoto } from '../utils/imageUtils'
 
 // 获取所有唯一的主题
 const ALL_THEMES: Theme[] = Array.from(new Set(FUNCTION_TYPES.map(item => item.theme))) as Theme[]
@@ -17,7 +18,6 @@ export default function CameraScreen() {
   const insets = useSafeAreaInsets()
 
   const [permission, requestPermission] = useCameraPermissions()
-  const [mediaPermission, requestMediaPermission] = ImagePicker.useCameraPermissions()
   const [facing, setFacing] = useState<CameraType>('back')
   const [flashMode, setFlashMode] = useState<'off' | 'on'>('off')
   const DEFAULT_FUNCTION_TYPE = '英语翻译'
@@ -25,6 +25,7 @@ export default function CameraScreen() {
   const [showTypeMenu, setShowTypeMenu] = useState(false)
   const [selectedTheme, setSelectedTheme] = useState<Theme | null>(null)
   const cameraRef = useRef<CameraView>(null)
+  const isSelectingPhoto = useRef(false)
 
   // 当params变化时更新功能类型，并尝试设置初始主题
   useEffect(() => {
@@ -60,21 +61,25 @@ export default function CameraScreen() {
       return
     }
 
-    if (cameraRef.current) {
+    if (cameraRef.current && !isSelectingPhoto.current) {
+      isSelectingPhoto.current = true
       try {
         const photo = await cameraRef.current.takePictureAsync()
         if (photo) {
+          const photoId = await selectPhoto(photo.uri, photo.width, photo.height)
           // 使用replace替代push，确保完全替换当前页面
           router.replace({
             pathname: '/preview' as any,
             params: {
-              uri: photo.uri,
+              photoId,
               functionType: functionType,
             },
           })
         }
-      } catch (error) {
-        console.error('拍照出错:', error)
+      } catch {
+        Alert.alert('无法使用照片', '请重新拍照或选择较小的图片。')
+      } finally {
+        isSelectingPhoto.current = false
       }
     }
   }
@@ -90,34 +95,26 @@ export default function CameraScreen() {
       return
     }
 
-    // 请求相册权限
-    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync()
-
-    if (status !== 'granted') {
-      alert('需要相册权限才能选择照片')
-      return
-    }
-
+    if (isSelectingPhoto.current) return
+    isSelectingPhoto.current = true
     try {
-      // 打开相册选择照片
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        mediaTypes: ['images'],
         allowsEditing: true,
         quality: 1,
       })
-
-      if (!result.canceled && result.assets && result.assets.length > 0) {
-        // 使用replace替代push，确保完全替换当前页面
+      if (!result.canceled) {
+        const { uri, width, height } = result.assets[0]
+        const photoId = await selectPhoto(uri, width, height)
         router.replace({
-          pathname: '/preview' as any,
-          params: {
-            uri: result.assets[0].uri,
-            functionType: functionType,
-          },
+          pathname: '/preview',
+          params: { photoId, functionType },
         })
       }
-    } catch (error) {
-      console.error('选择图片出错:', error)
+    } catch {
+      Alert.alert('无法使用照片', '请选择较小的图片。')
+    } finally {
+      isSelectingPhoto.current = false
     }
   }
 

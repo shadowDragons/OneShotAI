@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, ReactNode } from 'react'
 import { Alert } from 'react-native'
-import * as FileSystem from 'expo-file-system'
+import { readPhotoDataURL } from '../utils/imageUtils'
 import {
   MessageType,
   getFunctionTypeConfig,
@@ -12,7 +12,7 @@ import {
 // 定义AI上下文类型
 type AIContextType = {
   messages: MessageType[]
-  addMessage: (content: string, role: 'user' | 'assistant', imageUrl?: string) => void
+  addMessage: (content: string, role: 'user' | 'assistant', imageUrl?: string) => MessageType
   clearMessages: () => void
   setMessages: (messages: MessageType[]) => void
   isLoading: boolean
@@ -32,18 +32,25 @@ function getAIProxyURL(): string | undefined {
 }
 
 async function requestCompletion(url: string, payload: object): Promise<string> {
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload),
-  })
-  if (!response.ok) throw new Error('AI request failed')
+  const controller = new AbortController()
+  const timeout = setTimeout(() => controller.abort(), 45_000)
+  try {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    })
+    if (!response.ok) throw new Error('AI request failed')
 
-  const data = await response.json()
-  const content = data?.choices?.[0]?.message?.content
-  if (typeof content !== 'string') throw new Error('Invalid AI response')
+    const data = await response.json()
+    const content = data?.choices?.[0]?.message?.content
+    if (typeof content !== 'string') throw new Error('Invalid AI response')
 
-  return content.trim()
+    return content.trim()
+  } finally {
+    clearTimeout(timeout)
+  }
 }
 
 // 提供者组件
@@ -64,6 +71,7 @@ export const AIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
       imageUrl,
     }
     setMessages(prev => [...prev, newMessage])
+    return newMessage
   }
 
   // 清除所有消息
@@ -83,9 +91,7 @@ export const AIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
       setIsLoading(true)
 
       // 读取图片文件并转换为base64
-      const base64Image = await FileSystem.readAsStringAsync(imageUri, {
-        encoding: FileSystem.EncodingType.Base64,
-      })
+      const imageDataURL = await readPhotoDataURL(imageUri)
 
       // 获取功能类型配置
       const typeConfig = getFunctionTypeConfig(functionType)
@@ -111,7 +117,7 @@ export const AIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
               {
                 type: 'image_url',
                 image_url: {
-                  url: `data:image/jpeg;base64,${base64Image}`,
+                  url: imageDataURL,
                   detail: 'low', // 使用低细节模式降低成本
                 },
               },
@@ -123,9 +129,6 @@ export const AIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
       }
 
       return await requestCompletion(proxyURL, requestPayload)
-    } catch {
-      Alert.alert('错误', '处理图片时出错，请重试')
-      return '无法分析图片内容，请重新拍摄或选择其他图片。'
     } finally {
       setIsLoading(false)
     }
@@ -143,21 +146,7 @@ export const AIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
       setIsLoading(true)
 
       // 构建消息数组
-      const apiMessages = messages.map(msg => ({
-        role: msg.role,
-        content: msg.imageUrl
-          ? [
-              { type: 'text', text: msg.content },
-              {
-                type: 'image_url',
-                image_url: {
-                  url: `data:image/jpeg;base64,${msg.imageUrl}`,
-                  detail: 'low',
-                },
-              },
-            ]
-          : msg.content,
-      }))
+      const apiMessages = messages.slice(-20).map(({ role, content }) => ({ role, content }))
 
       // 获取功能类型配置
       const typeConfig = getFunctionTypeConfig(functionType)
@@ -201,16 +190,14 @@ export const AIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
 
       // 如果有图片，将图片添加到消息中
       if (imageUri) {
-        const base64Image = await FileSystem.readAsStringAsync(imageUri, {
-          encoding: FileSystem.EncodingType.Base64,
-        })
+        const imageDataURL = await readPhotoDataURL(imageUri)
 
         userMessage.content = [
           { type: 'text', text: prompt + '（请用中文回答）' },
           {
             type: 'image_url',
             image_url: {
-              url: `data:image/jpeg;base64,${base64Image}`,
+              url: imageDataURL,
               detail: 'low',
             },
           },
@@ -239,9 +226,6 @@ export const AIProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
       }
 
       return await requestCompletion(proxyURL, requestPayload)
-    } catch {
-      Alert.alert('错误', '生成响应时出错，请重试。')
-      return '抱歉，处理您的请求时出错了。请重试或联系客服。'
     } finally {
       setIsLoading(false)
     }

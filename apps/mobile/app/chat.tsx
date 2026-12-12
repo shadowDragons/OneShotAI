@@ -20,362 +20,129 @@ import { useLocalSearchParams, Stack, router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { useAI } from './context/AIContext'
 import { useSQLiteContext } from 'expo-sqlite'
-import { saveChatSessionAsync } from './utils/db'
+import { getSessionByIdAsync, saveChatSessionAsync } from './utils/db'
 import { standardizeCategory, MessageType } from './constants/FunctionTypes'
 import Markdown from 'react-native-markdown-display'
 import * as Clipboard from 'expo-clipboard'
 
-// 日志函数
-const logInfo = (message: string, data?: any) => {
-  console.log(`📙 [Chat] ${message}`, data ? data : '')
-}
+import { generatedImageURL, savedPhoto, selectedPhoto } from './utils/imageUtils'
+import { getFunctionTypeConfig } from './constants/FunctionTypes'
 
 export default function ChatScreen() {
-  const {
-    uri,
-    functionType,
-    question,
-    fromHistory = 'false',
-    sessionId: initialSessionId,
-  } = useLocalSearchParams<{
-    uri: string
-    functionType: string
-    question: string
-    fromHistory: string
-    sessionId: string
+  const { photoId, functionType: requestedType, sessionId } = useLocalSearchParams<{
+    photoId?: string
+    functionType?: string
+    sessionId?: string
   }>()
-
+  const fromHistory = typeof sessionId === 'string' && /^[1-9]\d*$/.test(sessionId)
+  const parsedSessionId = fromHistory ? Number(sessionId) : undefined
+  const initialSessionId = Number.isSafeInteger(parsedSessionId) ? parsedSessionId : undefined
+  const [sessionPhoto, setSessionPhoto] = useState<string>()
+  const [sessionType, setSessionType] = useState<string>()
+  const uri = fromHistory ? sessionPhoto : selectedPhoto(photoId)
+  const functionType = sessionType ?? getFunctionTypeConfig(typeof requestedType === 'string' ? requestedType : '').type
   const { messages, addMessage, isLoading, generateResponse, clearMessages, setMessages, processImage } = useAI()
   const [inputText, setInputText] = useState('')
   const scrollViewRef = useRef<ScrollView>(null)
   const [keyboardVisible, setKeyboardVisible] = useState(false)
-  const [initialized, setInitialized] = useState(false)
   const db = useSQLiteContext()
-  const [sessionSaved, setSessionSaved] = useState(false)
-  // 使用state来追踪当前会话ID
-  const [currentSessionId, setCurrentSessionId] = useState<string | undefined>(initialSessionId)
-
+  const currentSessionId = useRef(initialSessionId)
+  const initialized = useRef(false)
+  const sending = useRef(false)
   const [copyingMessageId, setCopyingMessageId] = useState<string | null>(null)
-
-  // 新增状态管理图片处理
   const [isProcessingImage, setIsProcessingImage] = useState(false)
   const [processingError, setProcessingError] = useState<string | null>(null)
+  const [canSend, setCanSend] = useState(false)
 
-  // 标记初始处理是否已完成
-  const initialProcessingDone = useRef(false)
-
-  // 自动滚动到底部
   const scrollToBottom = () => {
-    if (scrollViewRef.current) {
-      scrollViewRef.current.scrollToEnd({ animated: true })
-    }
+    scrollViewRef.current?.scrollToEnd({ animated: true })
   }
 
   useEffect(() => {
-    logInfo('ChatScreen useEffect triggered', {
-      uri: !!uri,
-      functionType: !!functionType,
-      question: !!question,
-      sessionId: !!initialSessionId,
-      fromHistory,
-      initialized,
-      initialProcessingDone: initialProcessingDone.current,
-    })
+    if (initialized.current) return
+    initialized.current = true
+    clearMessages()
 
-    // 当预设问题来自URL时，显示图片和问题
-    if (uri && question && !initialized) {
-      logInfo('从URL加载初始问题', { question })
-      // 添加带图片的问题消息
-      addMessage(question, 'user', uri)
-      // 生成初始响应
-      handleAIResponse(question, uri)
-      setInitialized(true)
-    }
-
-    // 当有会话ID且来自历史记录时，加载保存的对话
-    if (initialSessionId && fromHistory === 'true' && !initialized) {
-      loadSavedSession(parseInt(initialSessionId, 10))
-      setInitialized(true)
-      setSessionSaved(true) // 标记为已保存，避免重复保存
-    }
-
-    // 处理从 Loading 页面导航过来的情况 (uri 和 functionType 存在)
-    // 只有在首次初始化且不是从历史记录加载时才执行
-    if (uri && functionType && !initialized && fromHistory !== 'true' && !initialProcessingDone.current) {
-      logInfo('开始处理从 Loading 页面传递的图片', { uri: uri.substring(0, 30) + '...', functionType })
-      clearMessages() // 开始新会话，清除旧消息
+    if (initialSessionId) {
       setIsProcessingImage(true)
-      setProcessingError(null)
-
-      processImage(uri, functionType)
-        .then(result => {
-          logInfo('图片处理成功', { resultPreview: typeof result === 'string' ? result.substring(0, 100) + '...' : '非字符串结果' })
-          if (typeof result === 'string') {
-            // 将处理结果作为 AI 的第一条消息
-            addMessage(result, 'assistant')
-            // 如果有预设问题，紧接着发送用户问题并获取AI响应
-            if (question) {
-              logInfo('处理完图片后，发送预设问题', { question })
-              addMessage(question, 'user', uri) // 用户问题带上图片
-              handleAIResponse(question, uri) // 触发对预设问题的响应
-            } else {
-              // 如果没有预设问题，可以添加一个提示或等待用户输入
-              logInfo('图片处理完成，等待用户提问')
-              // 可以选择添加一条提示消息
-              // addMessage("图片分析完成，请问您想了解什么？", 'assistant');
-            }
-          } else {
-            logInfo('图片处理结果非字符串，无法添加到消息列表')
-            setProcessingError('AI未能生成有效的文本回复')
+      getSessionByIdAsync(db, initialSessionId)
+        .then(session => {
+          if (!session) {
+            setProcessingError('未找到会话')
+            return
           }
-        })
-        .catch(err => {
-          logInfo('图片处理失败', { error: err })
-          console.error('处理图片时出错:', err)
-          setProcessingError('图片处理失败，请稍后重试')
-        })
-        .finally(() => {
-          setIsProcessingImage(false)
-          initialProcessingDone.current = true // 标记初始处理完成
-          setInitialized(true) // 标记组件已初始化
-        })
-    } else if (!initialized) {
-      // 处理没有 uri/functionType 的情况 (例如直接进入聊天页但不是从历史)
-      // 或者 uri/functionType 有，但 initialProcessingDone.current 为 true (避免重复处理)
-      logInfo('非图片处理路径或已处理，标记初始化完成')
-      setInitialized(true)
-      // 如果是从历史加载，会话已在 loadSavedSession 中处理
-      // 如果不是从历史加载，且没有 uri/functionType，则可能需要一个空状态或默认提示
-      if (fromHistory !== 'true' && !uri) {
-        clearMessages() // 确保是空会话
-        logInfo('未提供图片，显示空聊天界面')
-      }
-    }
-  }, [uri, functionType, question, initialSessionId, fromHistory, initialized]) // 依赖项包括了确保逻辑正确的状态和参数
-
-  // 加载保存的会话
-  const loadSavedSession = async (id: number) => {
-    try {
-      logInfo('加载保存的会话', { sessionId: id })
-      // 从数据库获取会话，同时获取imageUrl字段
-      const session = await db.getFirstAsync<{
-        id: number
-        conversation: string | null
-        imageUrl: string | null
-      }>('SELECT id, conversation, imageUrl FROM sessions WHERE id = ?', id)
-
-      if (!session) {
-        logInfo('未找到会话', { sessionId: id })
-        return
-      }
-
-      // 解析会话数据
-      if (session.conversation) {
-        const conversationData = JSON.parse(session.conversation)
-
-        // 重建Date对象，因为JSON.parse不会自动转换为Date对象
-        const messagesWithDates = conversationData.map((msg: any) => ({
-          ...msg,
-          timestamp: new Date(msg.timestamp),
-        }))
-
-        // 设置消息列表
-        logInfo('恢复会话消息', { messageCount: messagesWithDates.length })
-        setMessages(messagesWithDates)
-
-        // 如果URI没有从params中提供，但数据库中有imageUrl，则使用数据库中的imageUrl
-        // 这确保了即使在router.params中没有uri，图片上下文也能被保留
-        if (!uri && session.imageUrl) {
-          logInfo('使用数据库中的图片URL', { imageUrl: session.imageUrl })
-          // 我们不能直接设置uri参数，但可以在AIContext中添加一个带有图片的初始消息
-          // 只有当消息中没有图片时才这样做
-          const hasImageMessage = messagesWithDates.some((msg: MessageType) => msg.imageUrl)
-          if (!hasImageMessage && messagesWithDates.length > 0) {
-            // 找到用户的第一条消息并添加图片
-            const firstUserMsg = messagesWithDates.find((msg: MessageType) => msg.role === 'user')
-            if (firstUserMsg) {
-              firstUserMsg.imageUrl = session.imageUrl
-            }
+          setSessionPhoto(savedPhoto(session.imageUrl))
+          setSessionType(session.category)
+          if (session.conversation) {
+            const history: MessageType[] = JSON.parse(session.conversation)
+            setMessages(history.map(message => ({
+              ...message,
+              timestamp: new Date(message.timestamp),
+              imageUrl: savedPhoto(message.imageUrl),
+            })))
           }
-        }
-
-        // 滚动到底部
-        setTimeout(() => {
-          scrollToBottom()
-        }, 100)
-      }
-    } catch (error) {
-      logInfo('加载会话失败', { error })
-      console.error('加载会话失败:', error)
-    }
-  }
-
-  // 初始化聊天页面
-  useEffect(() => {
-    logInfo('聊天页面初始化', {
-      uri: uri?.substring(0, 30) + '...',
-      functionType,
-      question: question?.substring(0, 50) + (question && question.length > 50 ? '...' : ''),
-      messagesCount: messages.length,
-    })
-
-    // 如果是直接结果模式，消息已在加载页面中添加，不需要进行任何操作
-    if (fromHistory === 'true') {
-      logInfo('直接结果模式，消息已在加载页面添加')
+          setCanSend(true)
+        })
+        .catch(() => setProcessingError('无法读取会话'))
+        .finally(() => setIsProcessingImage(false))
       return
     }
 
-    // 如果不是来自历史记录，才清除对话历史并开始新会话
-    if (fromHistory !== 'true' && !initialized) {
-      // 清除之前的对话历史，确保每次进入聊天页面都是新会话
-      clearMessages()
-
-      // 如果有提供问题参数，则直接使用它开始聊天
-      if (question) {
-        // 确保先添加用户问题
-        addMessage(question, 'user', uri)
-        // 避免与之前的useEffect重复处理同一个uri+question组合
-        if (!uri) {
-          handleAIResponse(question)
-        }
-      } else if (!uri) {
-        // 如果没有问题参数和uri，使用默认选项直接开始聊天
-        const defaultQuestion = '您能解释一下这个图片中的内容吗？'
-        addMessage(defaultQuestion, 'user')
-        handleAIResponse(defaultQuestion)
-      }
+    if (uri) {
+      setIsProcessingImage(true)
+      processImage(uri, functionType)
+        .then(result => {
+          addMessage(result, 'assistant')
+          setCanSend(true)
+        })
+        .catch(() => setProcessingError('图片处理失败，请重新选择照片或稍后重试。'))
+        .finally(() => setIsProcessingImage(false))
+    } else {
+      setProcessingError('请从相机或历史记录打开会话。')
     }
+  }, [initialSessionId, uri, functionType])
 
-    setInitialized(true)
-  }, [])
-
-  // 清理函数，确保组件卸载时释放资源
-  useEffect(() => {
-    return () => {
-      logInfo('聊天页面卸载，清理资源')
-      // 可以在这里添加其他清理逻辑，如取消网络请求等
-    }
-  }, [])
-
-  // 处理AI响应
-  const handleAIResponse = async (prompt: string, imageUri?: string) => {
-    try {
-      logInfo('处理AI响应', {
-        prompt: prompt.substring(0, 50) + '...',
-        hasImage: !!imageUri,
-        functionType,
-      })
-
-      // 滚动到底部
-      scrollToBottom()
-
-      // 调用AI生成响应
-      logInfo('开始生成AI响应')
-      const startTime = Date.now()
-      // 传递功能类型参数，确保对话约束（先传递prompt和functionType，再传递imageUri）
-      const response = await generateResponse(prompt, functionType, imageUri)
-      const responseTime = Date.now() - startTime
-      logInfo(`AI响应生成完成，耗时: ${responseTime}ms`, {
-        responseLength: response.length,
-        responsePreview: response.substring(0, 50) + '...',
-      })
-
-      // 添加AI响应消息
-      addMessage(response, 'assistant')
-
-      // 在AI回复后立即保存会话
-      await saveSession()
-
-      // 滚动到底部
-      scrollToBottom()
-    } catch (error) {
-      logInfo('获取AI响应时出错', { error })
-      console.error('获取AI响应时出错:', error)
+  const saveSession = async (conversation: MessageType[]) => {
+    const sessionId = currentSessionId.current
+    if (sessionId) {
+      const latestAnswer = [...conversation].reverse().find(message => message.role === 'assistant')
+      await db.runAsync(
+        'UPDATE sessions SET conversation = ?, preview = ? WHERE id = ?',
+        JSON.stringify(conversation),
+        latestAnswer?.content.slice(0, 100) ?? '',
+        sessionId
+      )
+    } else {
+      currentSessionId.current = await saveChatSessionAsync(db, conversation, uri ?? '', functionType)
     }
   }
 
-  // 保存会话到数据库
-  const saveSession = async () => {
-    try {
-      // 只有当有对话内容时才保存
-      if (messages.length >= 2) {
-        logInfo('保存会话到数据库', { messageCount: messages.length })
-
-        // 如果是来自历史记录或者已经保存过会话，更新已有会话
-        if ((fromHistory === 'true' && currentSessionId) || sessionSaved) {
-          const sessionIdToUpdate = currentSessionId
-
-          logInfo('更新已存在的会话', { sessionId: sessionIdToUpdate })
-
-          // 序列化对话内容
-          const conversation = JSON.stringify(messages)
-
-          // 获取最新的AI回复作为预览
-          const lastAssistantMessage = messages.filter(m => m.role === 'assistant').slice(-1)[0]
-
-          let preview = ''
-          if (lastAssistantMessage) {
-            // 截取前100个字符作为预览
-            preview = lastAssistantMessage.content.length > 100 ? lastAssistantMessage.content.substring(0, 100) + '...' : lastAssistantMessage.content
-          }
-
-          // 更新会话，包括预览内容
-          await db.runAsync('UPDATE sessions SET conversation = ?, preview = ? WHERE id = ?', conversation, preview, parseInt(sessionIdToUpdate || '0', 10))
-
-          logInfo('会话已更新', { sessionId: sessionIdToUpdate, previewLength: preview.length })
-          setSessionSaved(true)
-          return true
-        } else {
-          // 创建新会话
-          const newSessionId = await saveChatSessionAsync(db, messages, uri, functionType)
-
-          logInfo('新会话已保存', { sessionId: newSessionId })
-          // 保存会话ID以便后续更新
-          if (newSessionId) {
-            setCurrentSessionId(newSessionId.toString())
-          }
-          setSessionSaved(true)
-          return true
-        }
-      }
-      return false
-    } catch (error) {
-      logInfo('保存会话失败', { error })
-      console.error('保存会话失败:', error)
-      return false
-    }
+  const handleBack = () => {
+    router.replace('/(tabs)')
   }
 
-  // 返回首页前保存会话
-  const handleBack = async () => {
-    logInfo('用户点击返回，准备跳转到首页')
-
-    // 仍然在返回时保存一次，以防万一
-    if (messages.length >= 2) {
-      await saveSession()
-    }
-
-    // 返回首页
-    router.replace('/(tabs)' as any)
-  }
-
-  // 发送消息
   const handleSendMessage = async () => {
-    if (!inputText.trim()) return
+    const prompt = inputText.trim()
+    if (!prompt || !canSend || sending.current || isProcessingImage) return
 
-    logInfo('用户发送消息', { message: inputText.substring(0, 50) + (inputText.length > 50 ? '...' : '') })
-
-    // 添加用户消息
-    addMessage(inputText.trim(), 'user')
-
-    // 清空输入框
+    sending.current = true
+    setProcessingError(null)
     setInputText('')
-
-    // 生成AI响应 - 确保在历史会话中继续传递图片
-    // 传递URI参数，确保AI可以继续看到图片
-    await handleAIResponse(inputText.trim(), uri)
-
-    // 注意：不需要在这里额外保存会话，因为 handleAIResponse 中已经会保存
+    try {
+      const response = await generateResponse(prompt, functionType, uri)
+      const userMessage = addMessage(prompt, 'user')
+      const assistantMessage = addMessage(response, 'assistant')
+      try {
+        await saveSession([...messages, userMessage, assistantMessage])
+      } catch {
+        setProcessingError('本次回复未能保存到历史记录。')
+      }
+    } catch {
+      setInputText(prompt)
+      setProcessingError('发送失败，请稍后重试。')
+    } finally {
+      sending.current = false
+    }
   }
 
   // 当消息更新时滚动到底部
@@ -412,13 +179,7 @@ export default function ChatScreen() {
     }
   }, [])
 
-  // Mode selection handler
-  const handleModeSelection = (mode: string) => {
-    console.log(`Selected mode: ${mode}`)
-    // Implement mode selection logic here
-  }
-
-  // 判断是否为Markdown格式
+    // 判断是否为Markdown格式
   const isMarkdown = (text: string): boolean => {
     // 检查常见的Markdown标记
     const markdownPatterns = [
@@ -438,35 +199,6 @@ export default function ChatScreen() {
     ]
 
     return markdownPatterns.some(pattern => pattern.test(text))
-  }
-
-  // 判断是否为图片内容 (适用于英语单词功能的图片生成)
-  const isImageContent = (text: string): boolean => {
-    // 当功能类型是"英语单词"且内容中包含图片URL时，认为是图片内容
-    return (
-      functionType === '英语单词' &&
-      (text.includes('image_url') ||
-        text.includes('![') ||
-        (text.includes('http') && (text.includes('.png') || text.includes('.jpg') || text.includes('.jpeg'))))
-    )
-  }
-
-  // 从内容中提取图片URL
-  const extractImageUrl = (text: string): string => {
-    // 尝试匹配Markdown格式的图片
-    const markdownMatch = text.match(/!\[.*?\]\((.*?)\)/)
-    if (markdownMatch && markdownMatch[1]) {
-      return markdownMatch[1]
-    }
-
-    // 尝试匹配URL
-    const urlMatch = text.match(/(https?:\/\/[^\s]+\.(jpg|jpeg|png|gif))/i)
-    if (urlMatch && urlMatch[1]) {
-      return urlMatch[1]
-    }
-
-    // 如果没有匹配到图片URL，使用示例图片
-    return 'https://placeholder.pics/svg/300x200/DEDEDE/555555/Image%20Not%20Found'
   }
 
   // 渲染头部
@@ -618,18 +350,16 @@ export default function ChatScreen() {
                     <View style={[styles.messageBubble, message.role === 'user' ? styles.messageBubbleUser : styles.messageBubbleAI]}>
                       {message.role === 'user' ? (
                         <Text style={[styles.messageText, styles.messageTextUser]}>{message.content}</Text>
-                      ) : isImageContent(message.content) ? (
+                      ) : message.role === 'assistant' && functionType === '英语单词' && generatedImageURL(message.content) ? (
                         <View style={styles.imageContentContainer}>
                           <Image
-                            source={{ uri: extractImageUrl(message.content) }}
+                            source={{ uri: generatedImageURL(message.content) }}
                             style={styles.generatedImage}
-                            onLoad={() => logInfo('图片加载成功')}
-                            onError={error => logInfo('图片加载失败', error)}
                           />
                         </View>
                       ) : isMarkdown(message.content) ? (
                         <View style={styles.markdownContainer}>
-                          <Markdown style={markdownStyles}>{message.content}</Markdown>
+                          <Markdown style={markdownStyles} rules={{ image: () => null }} onLinkPress={() => false}>{message.content}</Markdown>
                         </View>
                       ) : (
                         <Text style={[styles.messageText, styles.messageTextAI]}>{message.content}</Text>
@@ -675,7 +405,7 @@ export default function ChatScreen() {
                     onChangeText={setInputText}
                     onSubmitEditing={handleSendMessage}
                     returnKeyType='send'
-                    editable={!isLoading && !processingError}
+                    editable={!isLoading && canSend}
                   />
                   {inputText.trim() !== '' && (
                     <TouchableOpacity style={styles.clearButton} onPress={() => setInputText('')}>
@@ -684,9 +414,9 @@ export default function ChatScreen() {
                   )}
                 </View>
                 <TouchableOpacity
-                  style={[styles.sendButton, (isLoading || inputText.trim() === '' || !!processingError) && styles.sendButtonDisabled]}
+                  style={[styles.sendButton, (isLoading || inputText.trim() === '' || !canSend) && styles.sendButtonDisabled]}
                   onPress={handleSendMessage}
-                  disabled={isLoading || inputText.trim() === '' || !!processingError}
+                  disabled={isLoading || inputText.trim() === '' || !canSend}
                 >
                   {isLoading ? <ActivityIndicator size='small' color='white' /> : <Ionicons name='paper-plane' size={18} color='white' />}
                 </TouchableOpacity>

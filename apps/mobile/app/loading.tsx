@@ -1,48 +1,41 @@
-import React, { useEffect, useState, useRef } from 'react'
+import React, { useEffect, useState } from 'react'
 import { StyleSheet, View, Text, Image, StatusBar, ActivityIndicator } from 'react-native'
 import { useLocalSearchParams, Stack, router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
 import { getFunctionTypeConfig } from './constants/FunctionTypes'
 
-// 日志函数
-const logInfo = (message: string, data?: any) => {
-  console.log(`📗 [Loading] ${message}`, data ? data : '')
-}
+import { selectedPhoto } from './utils/imageUtils'
 
 export default function LoadingScreen() {
-  const { uri, functionType } = useLocalSearchParams<{ uri: string; functionType: string }>()
+  const { photoId, functionType } = useLocalSearchParams<{ photoId: string; functionType: string }>()
+  const uri = selectedPhoto(photoId)
   const [error, setError] = useState<string | null>(null)
 
   // 处理图片
   useEffect(() => {
-    logInfo('加载页面初始化', { uri: uri?.substring(0, 30) + '...', functionType })
 
     if (!uri || !functionType) {
-      logInfo('缺少必要参数', { uri, functionType })
       setError('缺少必要参数')
       return
     }
 
-    logInfo('准备导航到目标页面')
     const config = getFunctionTypeConfig(functionType)
     const generationType = config?.generationType || 'text' // 默认为 text
 
     const navigationTimeout = setTimeout(() => {
       if (generationType === 'image') {
-        logInfo('导航到图片结果页', { originalUri: uri?.substring(0, 30) + '...' })
         router.replace({
           pathname: '/imageResult' as any,
           params: {
-            uri,
+            photoId,
             functionType,
           },
         })
       } else {
-        logInfo('导航到聊天页', { uri: uri?.substring(0, 30) + '...', functionType })
         router.replace({
           pathname: '/chat' as any,
           params: {
-            uri,
+            photoId,
             functionType,
           },
         })
@@ -50,7 +43,7 @@ export default function LoadingScreen() {
     }, 1500)
 
     return () => clearTimeout(navigationTimeout)
-  }, [uri, functionType])
+  }, [uri, photoId, functionType])
 
   return (
     <>

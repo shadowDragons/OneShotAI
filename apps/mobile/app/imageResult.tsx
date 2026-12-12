@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { StyleSheet, View, Text, TouchableOpacity, SafeAreaView, Alert, Modal, ActivityIndicator, Platform, Dimensions, ScrollView } from 'react-native'
 import { useLocalSearchParams, Stack, router } from 'expo-router'
 import { Ionicons } from '@expo/vector-icons'
@@ -6,54 +6,22 @@ import { ThemedView } from '@/components/ThemedView'
 import { StatusBar } from 'expo-status-bar'
 import { standardizeCategory } from './constants/FunctionTypes'
 import { Image } from 'expo-image'
-import * as FileSystem from 'expo-file-system'
+import * as FileSystem from 'expo-file-system/legacy'
 import * as MediaLibrary from 'expo-media-library'
 import { useAI } from './context/AIContext'
+import { generatedImageURL, selectedPhoto } from './utils/imageUtils'
 
 const { width, height } = Dimensions.get('window')
 
-// Function to extract image URL from markdown string
-const extractImageUrl = (markdownString: string): string | null => {
-  if (!markdownString) return null
-
-  try {
-    // 尝试解析为 JSON 对象（如果是 JSON 字符串）
-    let content = markdownString
-    try {
-      const parsed = JSON.parse(markdownString)
-      if (parsed && typeof parsed === 'object') {
-        // 如果成功解析为对象，使用整个字符串以防对象中包含 URL
-        content = markdownString
-      }
-    } catch (e) {
-      // 不是 JSON，继续使用原始字符串
-    }
-
-    // 搜索 Markdown 图片链接
-    const regex = /!\[.*?\]\((.*?)\)/
-    const match = content.match(regex)
-
-    // 如果找到 Markdown 链接，返回它
-    if (match && match[1]) {
-      return match[1]
-    }
-
-    // 如果没有找到 Markdown 链接，尝试查找直接 URL
-    const urlRegex = /(https?:\/\/[^\s"]+\.(?:webp|jpg|jpeg|png|gif))/i
-    const urlMatch = content.match(urlRegex)
-    return urlMatch ? urlMatch[1] : null
-  } catch (error) {
-    return null
-  }
-}
-
 export default function ImageResultScreen() {
-  const { uri: originalUri, functionType } = useLocalSearchParams<{
-    uri: string
+  const { photoId, functionType } = useLocalSearchParams<{
+    photoId: string
     functionType: string
   }>()
 
+  const originalUri = selectedPhoto(photoId)
   const { processImage } = useAI()
+  const started = useRef(false)
 
   const [isProcessingImage, setIsProcessingImage] = useState(false)
   const [processingError, setProcessingError] = useState<string | null>(null)
@@ -65,7 +33,8 @@ export default function ImageResultScreen() {
   const [previewVisible, setPreviewVisible] = useState(false)
 
   useEffect(() => {
-    if (originalUri && functionType) {
+    if (originalUri && functionType && !started.current) {
+      started.current = true
       setIsProcessingImage(true)
       setProcessingError(null)
       setGeneratedImageUrl(null)
@@ -73,7 +42,7 @@ export default function ImageResultScreen() {
       processImage(originalUri, functionType)
         .then(result => {
           if (typeof result === 'string') {
-            const imageUrl = extractImageUrl(result)
+            const imageUrl = generatedImageURL(result)
             if (imageUrl) {
               setGeneratedImageUrl(imageUrl)
             } else {
@@ -83,8 +52,7 @@ export default function ImageResultScreen() {
             setProcessingError('AI返回了无效的结果格式')
           }
         })
-        .catch(err => {
-          console.error('处理图片时出错:', err)
+        .catch(() => {
           setProcessingError('生成图片失败，请稍后重试')
         })
         .finally(() => {
@@ -107,6 +75,7 @@ export default function ImageResultScreen() {
   }
 
   const downloadImage = async (imageUrl: string) => {
+    let temporaryFile: string | undefined
     try {
       if (!permissionStatus?.granted) {
         const { granted } = await requestPermission()
@@ -118,14 +87,11 @@ export default function ImageResultScreen() {
 
       setDownloading(true)
 
-      const fileUri = FileSystem.cacheDirectory + `${Date.now()}.jpg`
-      const downloadResumable = FileSystem.createDownloadResumable(imageUrl, fileUri, {}, downloadProgress => {
-        const progress = downloadProgress.totalBytesWritten / downloadProgress.totalBytesExpectedToWrite
-      })
+      if (!FileSystem.cacheDirectory) return
+      temporaryFile = FileSystem.cacheDirectory + `oneshot-download-${Date.now()}.jpg`
+      const downloadResult = await FileSystem.downloadAsync(imageUrl, temporaryFile)
 
-      const downloadResult = await downloadResumable.downloadAsync()
-
-      if (downloadResult && downloadResult.uri) {
+      if (downloadResult.status === 200) {
         const asset = await MediaLibrary.createAssetAsync(downloadResult.uri)
 
         const album = await MediaLibrary.getAlbumAsync('AI一拍通')
@@ -142,6 +108,7 @@ export default function ImageResultScreen() {
     } catch (error) {
       Alert.alert('保存失败', '无法下载或保存图片')
     } finally {
+      if (temporaryFile) await FileSystem.deleteAsync(temporaryFile, { idempotent: true }).catch(() => {})
       setDownloading(false)
     }
   }

@@ -1,27 +1,28 @@
 # 开源与安全检查
 
-检查日期为 2026-12-12。范围覆盖三个私有源仓库的默认分支快照、合并后的 Git 文件和当前依赖锁。建议暂缓公开整个仓库，官网和 App 构建当前适合在本地验证。
+检查范围包括三个原私有仓库的默认分支快照、合并版源码、依赖锁及本地构建。合并仓暂适合私有维护。完成密钥撤销与授权核实后，可再决定公开源码。部署前还要完成服务端接入及验证。
+
+## 已处理
+
+- 合并版已移除两把旧模型 API Key、官网 `.env.local`、旧开发安装二维码、翻译日志和 EAS 项目绑定。RevenueCat 公开 SDK Key 由各部署者配置。模型 API Key 只存放在部署者的 AI 网关。
+- 官网更新至 Next.js `15.5.29`，两条原有安全告警在当前依赖扫描中已消失。管理页通过服务端 Supabase `getUser()` 校验，未配置 Supabase 或访客未登录时会跳回当前语言的首页。[远程代码执行公告](https://github.com/advisories/GHSA-9qr9-h5gf-34mp) · [鉴权绕过公告](https://github.com/advisories/GHSA-f82v-jwr5-mffw)
+- 移动端更新至 Expo SDK 54。相机和相册照片进入应用缓存，重新编码后再由用户确认发送。路由只携带照片编号，历史会话从数据库获取图片路径。AI 上传前校验路径、大小和文件格式，普通 Markdown 禁止自动加载图片和打开链接。生成图片仅加载配置的 HTTPS 主机。
+- 清理对话内容、订阅对象、图片 URI 和生成脚本 Token 等调试日志，并按实际数据流修改 [隐私政策](apps/landing/app/(policy)/privacy-policy/page.tsx)。附上 Space Mono 与 Geist 的 SIL OFL 文本。[Space Mono](https://github.com/google/fonts/blob/main/ofl/spacemono/OFL.txt) · [Geist](https://github.com/vercel/geist-font/blob/main/OFL.txt)
 
 ## 公开源码前
 
-| 问题 | 证据与处理 |
-| --- | --- |
-| 两个不同的模型 API Key 已入库 | 移动端原 `app/constants/FunctionTypes.ts` 第 445、451 行重复使用同一把 Key，官网原 `.env.local` 第 7 行使用另一把。合并版已移除，移动端默认没有上游 AI 地址。到模型服务商撤销两把旧 Key，并查看使用和计费记录。已发布的旧安装包如含旧 Key，撤销后也需要更新。 |
-| 旧环境连接信息与内部产物 | 官网原 `.env.local` 还含 Supabase 项目信息、`anon` JWT 和 Stripe 价格 ID。JWT 的角色为 `anon`，需要核查原 Supabase 项目的 RLS、Storage 策略和实际对外权限。合并版只保留空白环境示例，省略旧开发安装二维码、翻译日志和 EAS 项目绑定。RevenueCat 的 Apple SDK Key 是客户端公开标识，已改为由各部署者配置。 |
-| 授权范围未确认 | 官网的 [LICENSE](apps/landing/LICENSE) 与 README 写明 MIT，[package.json](apps/landing/package.json) 标记 Commercial。需要核定模板具体版本和许可范围。移动端与原型未附许可证，需要由权利人选择并注明。字体、头像、插画及截图的重新分发许可也要逐项确认。 |
+1. 在模型服务商后台撤销两把旧 Key，并查看调用及计费记录。原移动端 `app/constants/FunctionTypes.ts` 第 445、451 行是同一把，原官网 `.env.local` 第 7 行是另一把。若历史安装包含旧 Key，撤销后需更换安装包。
+2. 核查原 Supabase 项目的 RLS、Storage 权限及实际数据访问。原官网配置里出现的是 `anon` JWT，权限依赖 Supabase 的实际策略。
+3. 核实许可证。官网原模板 `fengyunzaidushi/ship-saas-one-click` 在 `cf87e36` 同时存在 MIT [LICENSE](apps/landing/LICENSE) 和 Commercial [包元数据](apps/landing/package.json)。移动端及 HTML 原型需由权利人指定许可证。头像、截图、插画等素材还需逐项确认许可或替换。[上游模板](https://github.com/fengyunzaidushi/ship-saas-one-click/tree/cf87e36)
 
 ## 公开部署前
 
-- 官网的 Next.js 锁定在 `15.0.3`，命中远程代码执行及 Middleware 鉴权绕过公告。管理页已改用服务端 `getUser()` 校验身份，仍需升级 Next.js 及相关依赖并复测鉴权。([RSC 安全公告](https://github.com/advisories/GHSA-9qr9-h5gf-34mp)，[Middleware 安全公告](https://github.com/advisories/GHSA-f82v-jwr5-mffw))
-- 官网按实际使用的 pnpm 锁运行 `pnpm audit --prod`，报告 9 条严重和 91 条高危告警。移动端按重建后的 npm 锁运行 `npm audit --package-lock-only --omit=dev`，报告 4 个严重和 25 个高危依赖项。两个工具的计数口径不同，也包含传递依赖，是否可从生产入口触发仍需逐项核实。静态原型已移除未使用的 Expo/npm 依赖。
-- 移动端会将图片和对话发给 AI 网关。[聊天页](apps/mobile/app/chat.tsx) 和 [图像结果页](apps/mobile/app/imageResult.tsx) 可从路由取得 URI，再由 [AIContext](apps/mobile/app/context/AIContext.tsx) 读取文件。发布前应限定输入来自应用内已确认的拍照或选图流程，限制大小及类型，并在网关执行账号认证、会员权限校验和限流。客户端订阅状态目前主要控制界面。
-- [历史数据库](apps/mobile/app/utils/db.ts) 以 SQLite 保存会话，部分页面仍记录对话或图片 URI。发布前应收敛敏感日志，确认本地删除与备份行为，并将实际 AI 服务供应商、图片传输时机和保留时间更新到 [隐私政策](apps/landing/app/(policy)/privacy-policy/page.tsx)。
+- 官网 `pnpm audit --prod` 当前为 0 条严重、39 条高危告警。移动端 `npm audit --package-lock-only --omit=dev` 当前为 0 个严重、15 个高危依赖项。工具计数口径不同，告警包含传递依赖。上线前应根据运行入口继续核对和修复高危项。
+- AI 网关由部署者提供。客户端目前没有网关用户身份验证。正式上线前应在网关接入身份验证、服务端会员校验、配额、请求体上限和限流，并核实模型服务商的留存和删除条款。
+- 上传后的对话保存在本地 SQLite。缓存图片可能由系统清理。删除本地会话无法撤回发往服务端的数据。真实账号、AI 网关、相机、相册和购买操作仍需联调和真机验证。
 
-检查未连真实 AI、Supabase、Stripe 或 RevenueCat 环境，旧凭据状态与线上权限需要在各服务方核实。
+## 本地验证
 
-## 合并版验证
-
-- 官网在无服务凭据的环境中完成 Next.js 生产构建，构建配置跳过类型检查。
-- 移动端通过 TypeScript 检查、现有 Jest 测试和 Expo iOS JavaScript 打包。真机拍照、购买和 AI 服务端联调尚未验证。
-- 静态原型的 12 个 HTML 文件通过本地链接检查。
-- 合并版经 Gitleaks 扫描无命中，并逐值确认两把原始模型 Key 等旧配置值未进入跟踪文件。
+- 官网完成 Next.js 生产构建，Next.js 仍沿用原构建配置跳过类型检查。本地 HTTP 检查验证中英文首页、隐私政策、未登录管理页跳转。
+- 移动端通过 TypeScript、5 项 Jest 测试、Expo iOS 与 Android JavaScript 打包。
+- Gitleaks 检查合并版的 Git 提交。

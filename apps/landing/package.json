@@ -20,29 +20,22 @@
   "scripts": {
     "start": "next dev",
     "dev": "next dev",
-    "build": "next build && cross-env NODE_OPTIONS='--experimental-json-modules'",
+    "build": "next build",
     "serve": "next start",
-    "test:webhook": "ts-node scripts/test-webhook.ts",
     "analyze": "cross-env ANALYZE=true next build",
     "lint": "next lint --fix --dir pages --dir app --dir components --dir lib --dir layouts --dir scripts",
     "prepare": "husky"
   },
   "dependencies": {
     "@emotion/is-prop-valid": "^1.3.1",
-    "@langchain/core": "^0.3.39",
-    "@langchain/openai": "^0.4.4",
     "@mdx-js/loader": "^3.1.0",
     "@mdx-js/react": "^3.1.0",
-    "@next/bundle-analyzer": "15.0.3",
-    "@next/mdx": "15.0.3",
-    "@octokit/rest": "^21.1.1",
     "@radix-ui/react-avatar": "^1.1.1",
     "@radix-ui/react-dropdown-menu": "^2.1.2",
     "@radix-ui/react-icons": "^1.3.1",
     "@radix-ui/react-slot": "^1.1.0",
     "@radix-ui/react-tabs": "^1.1.3",
     "@radix-ui/react-toast": "^1.2.2",
-    "@supabase/auth-helpers-nextjs": "^0.10.0",
     "@supabase/ssr": "^0.5.2",
     "@supabase/supabase-js": "^2.46.2",
     "@tailwindcss/forms": "^0.5.9",
@@ -54,29 +47,24 @@
     "body-scroll-lock": "^4.0.0-beta.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "contentlayer2": "^0.5.3",
+    "contentlayer2": "0.5.8",
     "date-fns": "^4.1.0",
     "dayjs": "^1.11.13",
     "embla-carousel-react": "^8.3.1",
-    "esbuild": "0.20.2",
     "framer-motion": "^11.15.0",
     "github-slugger": "^2.0.0",
     "glob": "^10.4.5",
     "gray-matter": "^4.0.2",
     "hast-util-from-html-isomorphic": "^2.0.0",
-    "image-size": "1.0.0",
     "katex": "^0.16.18",
-    "langchain": "^0.3.19",
     "lucide-react": "^0.456.0",
-    "next": "15.0.3",
-    "next-contentlayer2": "^0.5.3",
-    "next-intl": "^3.25.1",
-    "next-mdx-remote": "^5.0.0",
+    "next": "15.5.29",
+    "next-contentlayer2": "0.5.8",
+    "next-intl": "4.17.1",
     "next-themes": "^0.3.0",
     "node-fetch": "^3.3.2",
-    "openai": "^4.86.1",
     "pliny": "^0.4.0",
-    "postcss": "^8.4.49",
+    "postcss": "^8.5.18",
     "radix-ui": "^1.0.1",
     "react": "^18.3.1",
     "react-dom": "^18",
@@ -96,28 +84,24 @@
     "remark-github-blockquote-alert": "^1.3.0",
     "remark-math": "^6.0.0",
     "sonner": "^1.7.0",
-    "stripe": "^17.4.0",
     "sugar-high": "^0.7.5",
     "tailwind-merge": "^2.5.4",
     "tailwindcss-animate": "^1.0.7",
-    "unist-util-visit": "^5.0.0",
-    "zod": "^3.24.2"
+    "unist-util-visit": "^5.0.0"
   },
   "devDependencies": {
     "@headlessui/react": "^2.2.0",
     "@paddle/paddle-js": "^1.3.3",
     "@svgr/webpack": "^8.0.1",
-    "@types/axios": "^0.14.4",
     "@types/node": "^22.10.1",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18",
     "@typescript-eslint/eslint-plugin": "^8.12.0",
     "@typescript-eslint/parser": "^8.12.0",
     "add": "^2.0.6",
-    "axios": "^1.8.1",
     "cross-env": "^7.0.3",
     "eslint": "^9.14.0",
-    "eslint-config-next": "15.0.3",
+    "eslint-config-next": "15.5.29",
     "eslint-config-prettier": "^9.1.0",
     "eslint-plugin-prettier": "^5.2.0",
     "husky": "^9.0.0",
@@ -136,12 +120,14 @@
       "prettier --write"
     ]
   },
-  "overrides": {
-    "next-contentlayer2": {
-      "next": "$next"
-    },
-    "contentlayer2": {
-      "next": "$next"
+  "pnpm": {
+    "overrides": {
+      "form-data@2": "^2.5.6",
+      "form-data@4": "^4.0.6",
+      "protobufjs@7": "^7.6.1",
+      "ws@8": "^8.23.0",
+      "cross-spawn@7": "7.1.1",
+      "next>postcss": "^8.5.18"
     }
   }
 }

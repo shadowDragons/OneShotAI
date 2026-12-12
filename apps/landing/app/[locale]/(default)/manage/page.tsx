@@ -4,7 +4,10 @@ import { createClient } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 
-export async function generateMetadata({ params: { locale } }: { params: { locale: string } }): Promise<Metadata> {
+type PageProps = { params: Promise<{ locale: string }> }
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { locale } = await params
   const t = await getTranslations({ locale, namespace: 'Manage' })
 
   return {
@@ -13,9 +16,9 @@ export async function generateMetadata({ params: { locale } }: { params: { local
   }
 }
 
-// 使用any临时解决类型问题
-export default async function ManagePage({ params }: any) {
-  const { locale } = params
+export default async function ManagePage({ params }: PageProps) {
+  const { locale } = await params
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) redirect(`/${locale}`)
   const supabase = await createClient()
   const {
     data: { user },

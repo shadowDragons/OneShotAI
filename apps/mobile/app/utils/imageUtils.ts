@@ -1,142 +1,108 @@
-/**
- * Image utility functions for the OneShot AI app
- */
-import * as FileSystem from 'expo-file-system'
+import { randomUUID } from 'expo-crypto'
+import * as FileSystem from 'expo-file-system/legacy'
+import { manipulateAsync, SaveFormat } from 'expo-image-manipulator'
 
-/**
- * Deletes an image file from the file system
- * @param imageUri The URI of the image file to delete
- * @returns Promise resolving to true if file was deleted, false if it didn't exist
- */
-export async function deleteImageFile(imageUri: string | null | undefined): Promise<boolean> {
+const maxSourceBytes = 25 * 1024 * 1024
+const maxUploadBytes = 5 * 1024 * 1024
+
+type Selection = { id: string; uri: string; confirmed: boolean }
+let selection: Selection | undefined
+
+function isAppPhoto(uri: string | null | undefined): uri is string {
+  const cache = FileSystem.cacheDirectory
+  if (!cache || !uri?.startsWith(cache)) return false
+
+  // The single filename segment also supports photos saved by earlier versions.
+  return /^(?:(?:OneShotPhotos|Camera|ImagePicker)\/)?[a-f0-9-]{32,36}\.(?:jpg|jpeg|png|heic|heif|webp)$/i.test(uri.slice(cache.length))
+}
+
+export async function selectPhoto(source: string, width: number, height: number): Promise<string> {
+  if (!isAppPhoto(source) || !Number.isFinite(width) || !Number.isFinite(height) ||
+      width < 1 || height < 1 || width * height > 50_000_000) {
+    throw new Error('Unsupported photo source')
+  }
+
+  const info = await FileSystem.getInfoAsync(source)
+  if (!info.exists || info.isDirectory || info.size < 1 || info.size > maxSourceBytes) {
+    throw new Error('Invalid photo size')
+  }
+
+  const directory = FileSystem.cacheDirectory + 'OneShotPhotos/'
+  const directoryInfo = await FileSystem.getInfoAsync(directory)
+  if (!directoryInfo.exists) await FileSystem.makeDirectoryAsync(directory, { intermediates: true })
+
+  const id = randomUUID()
+  const uri = directory + id + '.jpg'
+  const resize = Math.max(width, height) <= 2048 ? [] : [
+    { resize: width >= height ? { width: 2048 } : { height: 2048 } },
+  ]
+  const image = await manipulateAsync(source, resize, { compress: 0.85, format: SaveFormat.JPEG })
   try {
-    // Check if imageUri is valid
-    if (!imageUri) {
-      console.log('No image URI provided for deletion')
-      return false
+    const file = await FileSystem.getInfoAsync(image.uri)
+    if (!file.exists || file.isDirectory || file.size < 1 || file.size > maxUploadBytes) {
+      throw new Error('Invalid prepared photo')
     }
-
-    // Skip HTTP URLs - these are not local files
-    if (imageUri.startsWith('http')) {
-      console.log('Skipping deletion of remote image:', imageUri)
-      return false
-    }
-
-    // Check if file exists
-    const fileInfo = await FileSystem.getInfoAsync(imageUri)
-    if (!fileInfo.exists) {
-      console.log(`Image file does not exist: ${imageUri}`)
-      return false
-    }
-
-    // Delete the file
-    await FileSystem.deleteAsync(imageUri, { idempotent: true })
-    console.log(`Successfully deleted image file: ${imageUri}`)
-    return true
-  } catch (error) {
-    console.error('Error deleting image file:', error)
-    return false
-  }
-}
-
-/**
- * Checks if a file exists in the file system
- * @param fileUri The URI of the file to check
- * @returns Promise resolving to true if file exists, false otherwise
- */
-export async function fileExists(fileUri: string): Promise<boolean> {
-  try {
-    if (!fileUri) return false
-
-    const fileInfo = await FileSystem.getInfoAsync(fileUri)
-    return fileInfo.exists
-  } catch (error) {
-    console.error('Error checking if file exists:', error)
-    return false
-  }
-}
-
-/**
- * Gets image directory for the app's temporary images
- * @returns The directory path for temporary images
- */
-export function getImageDirectory(): string {
-  return `${FileSystem.cacheDirectory}images/`
-}
-
-/**
- * Ensures the image directory exists
- * @returns Promise resolving to the directory path
- */
-export async function ensureImageDirectoryExists(): Promise<string> {
-  const dirPath = getImageDirectory()
-  const dirInfo = await FileSystem.getInfoAsync(dirPath)
-
-  if (!dirInfo.exists) {
-    await FileSystem.makeDirectoryAsync(dirPath, { intermediates: true })
-    console.log('Created image directory:', dirPath)
+    await FileSystem.moveAsync({ from: image.uri, to: uri })
+  } finally {
+    await FileSystem.deleteAsync(image.uri, { idempotent: true })
   }
 
-  return dirPath
+  const previous = selection
+  selection = { id, uri, confirmed: false }
+  if (previous && !previous.confirmed) await deleteImageFile(previous.uri).catch(() => {})
+
+  return id
 }
 
-/**
- * Cleans up unused temporary image files
- * This can be called periodically to remove old images that are no longer referenced
- * @param olderThanDays Delete files older than this many days (default: 7)
- */
-export async function cleanupTemporaryImages(olderThanDays: number = 7): Promise<void> {
-  try {
-    const imageDirPath = getImageDirectory()
-    const dirInfo = await FileSystem.getInfoAsync(imageDirPath)
+export function selectedPhoto(id: string | undefined, requireConfirmation = true): string | undefined {
+  if (selection && selection.id === id && (!requireConfirmation || selection.confirmed)) return selection.uri
+}
 
-    if (!dirInfo.exists) {
-      return
-    }
+export function confirmPhoto(id: string | undefined): boolean {
+  if (!selection || selection.id !== id) return false
+  selection.confirmed = true
+  return true
+}
 
-    const files = await FileSystem.readDirectoryAsync(imageDirPath)
-    const cutoffTime = Date.now() - olderThanDays * 24 * 60 * 60 * 1000
+export async function discardPhoto(id: string | undefined): Promise<void> {
+  if (!selection || selection.id !== id || selection.confirmed) return
+  const { uri } = selection
+  selection = undefined
+  await deleteImageFile(uri)
+}
 
-    let deletedCount = 0
+export function savedPhoto(uri: string | null | undefined): string | undefined {
+  return isAppPhoto(uri) ? uri : undefined
+}
 
-    for (const fileName of files) {
-      try {
-        const filePath = `${imageDirPath}${fileName}`
-        const fileInfo = await FileSystem.getInfoAsync(filePath)
-
-        // Skip if not a file or doesn't exist
-        if (!fileInfo.exists || fileInfo.isDirectory) continue
-
-        // Since modificationTime is not directly available, we'll use the file name
-        // Assuming the file might include a timestamp in the name or we can parse creation date
-        // from metadata. If not available, we could fallback to deleting all files.
-
-        // For example, if files have a timestamp pattern in filename like 'image_1625482911234.jpg'
-        const timestampMatch = fileName.match(/(\d{13})/) // Match a 13-digit timestamp
-        if (timestampMatch) {
-          const fileTimestamp = parseInt(timestampMatch[1], 10)
-          if (fileTimestamp < cutoffTime) {
-            await FileSystem.deleteAsync(filePath, { idempotent: true })
-            deletedCount++
-          }
-        } else {
-          // If no timestamp in filename, we could use other heuristics or just delete all files
-          // For example, delete all files when running cleanup
-          await FileSystem.deleteAsync(filePath, { idempotent: true })
-          deletedCount++
-        }
-      } catch (error) {
-        console.error(`Error processing file ${fileName}:`, error)
-      }
-    }
-
-    console.log(`Cleaned up ${deletedCount} temporary image files older than ${olderThanDays} days`)
-  } catch (error) {
-    console.error('Error cleaning up temporary images:', error)
+export async function readPhotoDataURL(uri: string): Promise<string> {
+  if (!isAppPhoto(uri)) throw new Error('Unsupported photo source')
+  const info = await FileSystem.getInfoAsync(uri)
+  if (!info.exists || info.isDirectory || info.size < 1 || info.size > maxUploadBytes) {
+    throw new Error('Invalid photo size')
   }
+
+  const data = await FileSystem.readAsStringAsync(uri, { encoding: FileSystem.EncodingType.Base64 })
+  if (data.startsWith('/9j/')) return 'data:image/jpeg;base64,' + data
+  if (data.startsWith('iVBORw0KGgo')) return 'data:image/png;base64,' + data
+  throw new Error('Unsupported photo format')
 }
 
-// Add default export to satisfy Expo Router
+export async function deleteImageFile(uri: string | null | undefined): Promise<void> {
+  if (isAppPhoto(uri)) await FileSystem.deleteAsync(uri, { idempotent: true })
+}
+
+// AI output can contain links supplied by users or the model.
+export function generatedImageURL(content: string): string | undefined {
+  const link = content.match(/!\[[^\]]*\]\((https:\/\/[^\s)]+)\)/i)?.[1]
+    ?? content.match(/https:\/\/[^\s<>"()]+?\.(?:webp|jpe?g|png|gif)(?:\?[^\s<>"()]*)?/i)?.[0]
+  const host = link?.match(/^https:\/\/([a-z0-9.-]+)(?::443)?\//i)?.[1].toLowerCase()
+  const gateway = process.env.EXPO_PUBLIC_AI_PROXY_URL?.match(/^https:\/\/([a-z0-9.-]+)(?::443)?\//i)?.[1]
+  const configured = process.env.EXPO_PUBLIC_AI_IMAGE_HOSTS?.split(',') ?? []
+  const allowed = [gateway, ...configured].map(value => value?.trim().toLowerCase())
+  if (host && link && allowed.includes(host) && !/[\s\\]/.test(link)) return link
+}
+
 export default function Page() {
   return null
 }

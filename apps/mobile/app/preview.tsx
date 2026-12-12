@@ -1,14 +1,18 @@
-import React from 'react'
-import { StyleSheet, View, Text, TouchableOpacity, StatusBar, SafeAreaView, Platform } from 'react-native'
+import React, { useRef } from 'react'
+import { StyleSheet, View, Text, TouchableOpacity, StatusBar, SafeAreaView, Platform, Alert } from 'react-native'
 import { Image } from 'expo-image'
 import { Ionicons } from '@expo/vector-icons'
 import { useLocalSearchParams, router, Stack } from 'expo-router'
+import { confirmPhoto, discardPhoto, selectedPhoto } from './utils/imageUtils'
 
 export default function PreviewScreen() {
-  const { uri, functionType } = useLocalSearchParams<{ uri: string; functionType: string }>()
+  const { photoId, functionType } = useLocalSearchParams<{ photoId: string; functionType: string }>()
+  const uri = selectedPhoto(photoId, false)
+  const advanced = useRef(false)
 
   // 处理取消并返回拍照页面
   const handleCancel = () => {
+    discardPhoto(photoId).catch(() => {})
     // 返回拍照页面而不是首页，传递functionType
     router.replace({
       pathname: '/(tabs)/camera' as any,
@@ -20,13 +24,18 @@ export default function PreviewScreen() {
 
   // 处理确认使用照片，导航到加载页面
   const handleConfirm = () => {
-    router.push({
-      pathname: '/loading' as any,
-      params: {
-        uri,
-        functionType,
+    if (!uri || advanced.current) return
+    Alert.alert('发送图片进行 AI 分析？', '照片及后续对话会发送到配置的 AI 服务。请勿上传包含敏感信息的内容。', [
+      { text: '取消', style: 'cancel' },
+      {
+        text: '发送',
+        onPress: () => {
+          if (advanced.current || !confirmPhoto(photoId)) return
+          advanced.current = true
+          router.replace({ pathname: '/loading', params: { photoId, functionType } })
+        },
       },
-    })
+    ])
   }
 
   return (
@@ -65,7 +74,7 @@ export default function PreviewScreen() {
           <Text style={styles.buttonText}>重拍</Text>
         </TouchableOpacity>
 
-        <TouchableOpacity style={[styles.controlButton, styles.confirmButton]} onPress={handleConfirm}>
+        <TouchableOpacity style={[styles.controlButton, styles.confirmButton]} onPress={handleConfirm} disabled={!uri}>
           <Ionicons name='checkmark' size={20} color='white' style={styles.buttonIcon} />
           <Text style={styles.buttonText}>使用照片</Text>
         </TouchableOpacity>

@@ -6,17 +6,13 @@ const withNextIntl = createNextIntlPlugin()
 const nextConfig = {
   output: 'standalone',
   productionBrowserSourceMaps: false,
-  images: {
-    domains: ['picsum.photos'],
-    dangerouslyAllowSVG: true,
-    unoptimized: true,
-  },
   reactStrictMode: true,
   pageExtensions: ['ts', 'tsx', 'js', 'jsx', 'md', 'mdx'],
   eslint: {
     dirs: ['app', 'components', 'layouts', 'scripts'],
   },
   images: {
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: 'https',
@@ -26,10 +22,6 @@ const nextConfig = {
   },
   typescript: {
     ignoreBuildErrors: true,
-  },
-  productionBrowserSourceMaps: false,
-  experimental: {
-    serverSourceMaps: false,
   },
   webpack: (config, { dev, isServer }) => {
     config.cache = false

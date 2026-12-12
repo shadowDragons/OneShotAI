@@ -131,23 +131,7 @@ export async function updateSessionAsync(db: SQLiteDatabase, id: number, updates
 
 // Delete a session
 export async function deleteSessionAsync(db: SQLiteDatabase, id: number): Promise<void> {
-  console.log(`Deleting session with ID: ${id}`)
-  try {
-    // First fetch the session to get its data (for logging purposes)
-    const session = await getSessionByIdAsync(db, id)
-    if (session) {
-      console.log(`Found session to delete: ${session.title}, category: ${session.category}`)
-
-      // Delete the session from the database
-      await db.runAsync('DELETE FROM sessions WHERE id = ?', id)
-      console.log(`Successfully deleted session with ID: ${id} from database`)
-    } else {
-      console.warn(`No session found with ID: ${id}`)
-    }
-  } catch (error) {
-    console.error(`Error in deleteSessionAsync for ID ${id}:`, error)
-    throw error
-  }
+  await db.runAsync('DELETE FROM sessions WHERE id = ?', id)
 }
 
 /**

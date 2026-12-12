@@ -20,7 +20,7 @@ import { useSQLiteContext } from 'expo-sqlite'
 import { getSessionsAsync, SessionEntity, getSessionByIdAsync, deleteSessionAsync } from '@/app/utils/db'
 import { Category, standardizeCategory, FUNCTION_TYPES, FEATURE_CARDS } from '@/app/constants/FunctionTypes'
 import { router } from 'expo-router'
-import { deleteImageFile } from '@/app/utils/imageUtils'
+import { deleteImageFile, savedPhoto } from '@/app/utils/imageUtils'
 
 // Category filter options - 使用集中配置
 const CATEGORIES = FUNCTION_TYPES.filter(item => item.generationType === 'text').map(item => item.type)
@@ -59,6 +59,7 @@ interface SessionCardProps {
 const SessionCard = ({ session, onPress, onDelete }: SessionCardProps) => {
   const typeStyle = getSessionTypeIcon(session.type)
   const fullCategoryName = standardizeCategory(session.category)
+  const thumbnail = savedPhoto(session.imageUrl || session.imageData)
 
   return (
     <TouchableOpacity style={styles.sessionCard} onPress={onPress}>
@@ -82,8 +83,8 @@ const SessionCard = ({ session, onPress, onDelete }: SessionCardProps) => {
         <Ionicons name='chevron-forward' size={16} color='#c7c7cc' />
       </View>
       <View style={styles.sessionContent}>
-        {session.imageUrl || session.imageData ? (
-          <Image source={{ uri: session.imageUrl || session.imageData }} style={styles.sessionThumbnail} />
+        {thumbnail ? (
+          <Image source={{ uri: thumbnail }} style={styles.sessionThumbnail} />
         ) : (
           <View style={[styles.sessionThumbnail, styles.placeholderThumbnail]}>
             <Ionicons name='image' size={24} color='#999' />
@@ -198,10 +199,8 @@ export default function HistoryScreen() {
           router.push({
             pathname: '/chat',
             params: {
-              uri: session.imageUrl || '',
               functionType: fullFunctionType,
               sessionId: session.id.toString(),
-              fromHistory: 'true',
             },
           })
         }
@@ -230,16 +229,8 @@ export default function HistoryScreen() {
           style: 'destructive',
           onPress: async () => {
             try {
-              // Delete the session from database
+              await deleteImageFile(imageUrl)
               await deleteSessionAsync(db, sessionId)
-
-              // Delete the associated image file using our utility function
-              if (imageUrl) {
-                const deleted = await deleteImageFile(imageUrl)
-                if (deleted) {
-                  console.log(`Successfully deleted image: ${imageUrl}`)
-                }
-              }
 
               // Refresh the sessions list
               loadSessions()
