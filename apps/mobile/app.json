@@ -1,0 +1,75 @@
+{
+  "expo": {
+    "name": "AI一拍通",
+    "slug": "oneshotai-2",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/images/icon.png",
+    "scheme": "myapp",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.junexus.oneshotai",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSCameraUsageDescription": "AI 一拍通需要使用您的相机来拍摄照片，照片仅用于临时处理 AI 识别和分析。例如，您可以拍摄物品图片进行英语学习。",
+        "NSPhotoLibraryUsageDescription": "AI 一拍通需要访问您的照片库，以便您可以选择已有照片进行 AI 分析而不必重新拍摄。例如，您可以从相册中选择物品图片进行英语学习。",
+        "NSPhotoLibraryAddOnlyUsageDescription": "AI 一拍通需要权限将 AI 生成的图片保存到您的相册中。例如，保存英语单词卡片或生成的头像图片到相册中，方便您后续查看和使用。"
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/icon.png",
+        "backgroundColor": "#ffffff"
+      },
+      "package": "com.junexus.oneshotai",
+      "permissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.CAMERA"
+      ]
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static",
+      "favicon": "./assets/images/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/images/icon.png",
+          "imageWidth": 120,
+          "resizeMode": "contain",
+          "backgroundColor": "#4b6cb7",
+          "imageResizeMode": "contain",
+          "androidSplashImage": "./assets/images/icon.png"
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "static"
+          }
+        }
+      ],
+      "expo-sqlite"
+    ],
+    "splash": {
+      "image": "./assets/images/icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#4b6cb7"
+    },
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "origin": false
+      }
+    }
+  }
+}

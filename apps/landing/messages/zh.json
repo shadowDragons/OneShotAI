@@ -1,0 +1,414 @@
+{
+  "public": {
+    "auth": {
+      "signIn": "登录",
+      "signingIn": "登录中...",
+      "signOut": "退出登录",
+      "failedToSignIn": "Github登录失败",
+      "loginGithubToManage": "登录GitHub管理您的Stars",
+      "loginDescription": "登录后，您可以查看、搜索和管理所有已收藏的GitHub项目",
+      "githubAuthRequired": "需要GitHub授权才能访问您的收藏列表",
+      "loggingIn": "登录中...",
+      "loginGithub": "登录GitHub",
+      "loading": "加载中..."
+    },
+    "Blog": {
+      "allPosts": "所有文章",
+      "publishedOn": "发布于",
+      "viewTaggedPosts": "查看标签为 {tag} 的文章"
+    },
+    "Pagination": {
+      "previous": "上一页",
+      "next": "下一页",
+      "pageInfo": "{current} / {total}"
+    }
+  },
+  "saas_one": {
+    "header": {
+      "brand": {
+        "title": "AI一拍通 - 拍照识别智能助手",
+        "avatar": {
+          "src": "/imgs/logo.png",
+          "title": "AI一拍通 - 拍照识别智能助手"
+        },
+        "url": "/"
+      },
+      "nav": {
+        "items": [
+          {
+            "title": "支持与帮助",
+            "url": "/support",
+            "target": "_self"
+          }
+        ]
+      },
+      "buttons": [
+        {
+          "title": "立即体验",
+          "url": "/api/auth/signin",
+          "target": "_self"
+        }
+      ]
+    },
+    "hero": {
+      "title": "拍照识别，AI智能分析，一拍即懂",
+      "description": "使用AI一拍通，只需拍一张照片，AI立即分析内容并提供解答，支持英语学习、学习辅导和头像生成等多种功能",
+      "image": {
+        "src": "/imgs/hero.png",
+        "title": "AI一拍通应用展示"
+      },
+      "tip": "拍照提问，智能解答，多轮对话，随时随地获取AI专业解析",
+      "image_position": "right",
+      "text_align": "left",
+      "downloadButton": "前往 App Store",
+      "buttons": [
+        {
+          "title": "立即下载",
+          "url": "/download",
+          "target": "_blank"
+        },
+        {
+          "title": "查看演示",
+          "url": "https://demo.aiyipaitong.com",
+          "target": "_blank",
+          "theme": "outline"
+        }
+      ],
+      "show_happy_users": true,
+      "show_proof": true
+    },
+    "section": {
+      "items": [
+        {
+          "name": "what",
+          "title": "为什么选择AI一拍通？",
+          "description": "AI一拍通提供高效的拍照识别和智能解答体验，满足多场景应用需求。",
+          "image": {
+            "src": "/imgs/section-1.png"
+          },
+          "image_position": "left",
+          "text_align": "center",
+          "items": [
+            {
+              "title": "便捷的拍照体验",
+              "description": "启动应用即可拍照，无需额外操作，快速获取AI解答。"
+            },
+            {
+              "title": "多种功能类型",
+              "description": "支持英语学习、学习辅导、头像生成等多种应用场景。"
+            },
+            {
+              "title": "流畅的多轮对话",
+              "description": "支持基于图像的连续提问和深入交流，AI始终保持上下文理解。"
+            }
+          ]
+        },
+        {
+          "name": "why",
+          "title": "强大的AI功能",
+          "description": "借助多模态AI技术，精准理解图像内容并提供专业解答。",
+          "image": {
+            "src": "/imgs/section-2.png"
+          },
+          "image_position": "right",
+          "text_align": "center",
+          "items": [
+            {
+              "title": "文本智能生成",
+              "description": "生成结构化的Markdown格式文本回答，支持多轮对话深入探讨。"
+            },
+            {
+              "title": "图片智能创作",
+              "description": "生成教学图片、艺术风格头像等图像内容，满足创意需求。"
+            },
+            {
+              "title": "多主题覆盖",
+              "description": "涵盖学习辅导、英语学习、头像生成等多个主题的专业功能。"
+            }
+          ]
+        },
+        {
+          "name": "how",
+          "title": "简单三步，即刻体验AI助手",
+          "description": "使用流程简单直观：",
+          "image": {
+            "src": "/imgs/section-3.png"
+          },
+          "image_position": "left",
+          "text_align": "center",
+          "items": [
+            {
+              "title": "1. 拍照或选图",
+              "description": "打开应用直接拍照，或从相册选择照片。"
+            },
+            {
+              "title": "2. 选择功能",
+              "description": "选择学习辅导、英语学习、头像生成等功能类型。"
+            },
+            {
+              "title": "3. 获取解答",
+              "description": "AI智能分析图像内容，立即提供专业解答或生成图片。"
+            }
+          ],
+          "buttons": [
+            {
+              "title": "立即体验 👉",
+              "url": "#download-app",
+              "target": "_self"
+            }
+          ]
+        }
+      ]
+    },
+    "feature": {
+      "title": "丰富多样的功能类型",
+      "description": "AI一拍通提供多种功能类型，满足您在不同场景下的需求。",
+      "tip": "所有功能持续更新优化，会员可享受更多高级功能",
+      "items": [
+        {
+          "title": "学习辅导",
+          "description": "拍摄学习照片，解答题目",
+          "avatar": {
+            "src": "/imgs/icons/1.svg"
+          }
+        },
+        {
+          "title": "英语学习助手",
+          "description": "包含英语翻译、场景学习和单词卡片等功能，让英语学习更直观高效。",
+          "avatar": {
+            "src": "/imgs/icons/2.svg"
+          }
+        },
+        {
+          "title": "AI头像生成",
+          "description": "提供多种风格头像生成，包括3D手办、吉普力风格、Q版风格等特色头像。",
+          "avatar": {
+            "src": "/imgs/icons/3.svg"
+          }
+        },
+        {
+          "title": "更多功能持续更新",
+          "description": "我们将持续推出更多实用功能，会员用户可优先体验高级特性。",
+          "avatar": {
+            "src": "/imgs/icons/4.svg"
+          }
+        }
+      ]
+    },
+    "cta": {
+      "title": "准备好体验AI一拍通了吗？",
+      "description": "立即下载应用，开启智能分析新体验！",
+      "buttons": [
+        {
+          "title": "立即下载",
+          "url": "/download",
+          "target": "_blank"
+        }
+      ]
+    },
+    "testimonial": {
+      "title": "用户们的评价",
+      "description": "看看其他用户使用AI一拍通的体验。",
+      "items": [
+        {
+          "name": "王小明",
+          "title": "英语学习者",
+          "description": "英语翻译和单词卡片功能帮助我快速理解英文内容，学习效率提高了不少。",
+          "avatar": {
+            "src": "/imgs/avatars/avatar-1.png"
+          }
+        },
+        {
+          "name": "李晓华",
+          "title": "高中学生",
+          "description": "通过学习辅导功能，我能够快速解决学习中的难题，提高学习效率。",
+          "avatar": {
+            "src": "/imgs/avatars/avatar-2.png"
+          }
+        },
+        {
+          "name": "张伟",
+          "title": "设计师",
+          "description": "头像生成功能非常有创意，各种风格都很精美，为我的社交账号提供了独特头像。",
+          "avatar": {
+            "src": "/imgs/avatars/avatar-3.png"
+          }
+        }
+      ]
+    },
+    "faq": {
+      "title": "常见问题",
+      "description": "关于AI一拍通的常见问题解答",
+      "items": [
+        {
+          "title": "AI一拍通支持哪些功能？",
+          "description": "目前支持学习辅导、英语翻译、英语场景学习、英语单词卡片、多种风格头像生成等功能，未来将不断增加新功能。"
+        },
+        {
+          "title": "会员订阅有哪些权益？",
+          "description": "会员可以解锁高级功能，享受优先使用新功能的特权，并获得更好的使用体验。我们提供月度订阅方案。"
+        },
+        {
+          "title": "拍照后的图片会保存在哪里？",
+          "description": "您的图片会临时用于AI分析，完成分析后不会永久存储。生成的图片结果您可以选择保存到设备相册中。"
+        },
+        {
+          "title": "如何恢复已购买的会员权益？",
+          "description": "在设置页面中，您可以找到\"恢复购买\"选项，点击后系统会自动检索并恢复您之前购买的会员权益。"
+        },
+        {
+          "title": "AI一拍通支持离线使用吗？",
+          "description": "目前AI一拍通需要网络连接才能进行图像分析。我们正在开发部分离线功能，将在未来版本中推出。"
+        }
+      ]
+    },
+    "footer": {
+      "brand": {
+        "title": "AI一拍通",
+        "description": "拍照识别，AI智能分析，一拍即懂。"
+      },
+      "badge_disabled": false,
+      "copyright": "© 2025 AI一拍通 • 保留所有权利。",
+      "social": {
+        "items": [
+          {
+            "title": "GitHub",
+            "url": "https://github.com/aiyipaitong",
+            "target": "_blank"
+          },
+          {
+            "title": "Twitter",
+            "url": "https://x.com/aiyipaitong",
+            "target": "_blank"
+          },
+          {
+            "title": "Discord",
+            "url": "https://discord.gg/aiyipaitong",
+            "target": "_blank"
+          },
+          {
+            "title": "Email",
+            "url": "mailto:support@aiyipaitong.com",
+            "target": "_self"
+          }
+        ]
+      },
+      "nav": {
+        "items": [
+          {
+            "title": "法律",
+            "children": [
+              {
+                "title": "隐私政策",
+                "url": "/privacy-policy"
+              },
+              {
+                "title": "服务条款",
+                "url": "/terms-of-service"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "usecase": {
+      "description": "用户喜爱的AI拍照解决方案",
+      "items": [
+        {
+          "image": {
+            "src": "/imgs/logos/1.svg",
+            "title": "Company 1"
+          }
+        }
+      ]
+    }
+  },
+  "price_onetime": {
+    "title": "会员订阅方案",
+    "description": "选择最适合您需求的会员方案，解锁所有高级功能",
+    "tip": "会员可享受所有功能和优先体验新特性",
+    "plans": [
+      {
+        "name": "月度会员",
+        "description": "适合短期尝试的用户",
+        "price": "¥29/月",
+        "credits": "30天访问权限",
+        "features": ["所有功能类型完整使用", "多轮对话无限制", "优先体验新功能", "会员专属客服支持"],
+        "buttonText": "立即订阅",
+        "popular": false
+      }
+    ],
+    "faq": [
+      {
+        "question": "订阅会自动续费吗？",
+        "answer": "是的，订阅会在到期时自动续费。您可以随时在设置中取消自动续费。"
+      },
+      {
+        "question": "如何恢复已购买的会员？",
+        "answer": "在设置页面中点击\"恢复购买\"，系统会自动检索并恢复您的会员权益。"
+      },
+      {
+        "question": "可以更换订阅方案吗？",
+        "answer": "是的，您可以随时更换订阅方案。更换后新方案将在当前订阅到期后生效。"
+      },
+      {
+        "question": "支持哪些支付方式？",
+        "answer": "我们支持App Store和Google Play的标准支付方式，包括支付宝、微信支付、信用卡等。"
+      }
+    ]
+  },
+  "title": "AI一拍通",
+  "description": "拍照识别，AI智能分析，一拍即懂",
+  "support": {
+    "title": "支持与帮助中心",
+    "description": "有问题需要帮助？我们随时准备协助您解决任何问题或疑难。",
+    "contactOptions": {
+      "title": "联系方式",
+      "description": "选择最适合您的联系方式。我们随时为您提供帮助！",
+      "email": {
+        "title": "邮件支持",
+        "description": "给我们发送邮件，我们的支持团队将在24小时内回复您。"
+      },
+      "faq": {
+        "title": "常见问题解答",
+        "description": "浏览我们的FAQ，快速找到常见问题的答案。",
+        "view": "查看FAQ部分"
+      }
+    },
+    "form": {
+      "title": "联系表单",
+      "description": "填写此表单，我们将尽快回复您。",
+      "name": {
+        "label": "您的姓名",
+        "placeholder": "请输入您的姓名"
+      },
+      "email": {
+        "label": "电子邮箱",
+        "placeholder": "请输入您的电子邮箱"
+      },
+      "message": {
+        "label": "留言内容",
+        "placeholder": "请详细描述您的问题或需求..."
+      },
+      "submit": "发送消息",
+      "submitting": "发送中...",
+      "success": {
+        "title": "消息已发送",
+        "description": "感谢您联系我们。我们将尽快回复！"
+      }
+    },
+    "response": {
+      "title": "我们的响应时间",
+      "description": "我们努力尽快回复所有咨询。以下是您可以预期的响应时间：",
+      "times": {
+        "business": "工作日：24小时内",
+        "weekends": "周末：48小时内",
+        "holidays": "节假日：可能需要更长时间"
+      }
+    }
+  },
+  "Manage": {
+    "title": "GitHub Stars 管理器",
+    "description": "管理和组织您的GitHub已收藏仓库"
+  }
+}

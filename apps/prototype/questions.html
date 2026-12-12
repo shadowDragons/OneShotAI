@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI一拍通 - 候选问题</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f5f5f7;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      /* 状态栏样式 */
+      .status-bar {
+        height: 44px;
+        background-color: #000;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+        font-size: 14px;
+        z-index: 10;
+      }
+
+      /* 内容区域 */
+      .content {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px;
+      }
+
+      /* 顶部导航栏 */
+      .navbar {
+        padding: 10px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: #f5f5f7;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+      }
+
+      .nav-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+      }
+
+      /* 照片区域 */
+      .photo-section {
+        margin-bottom: 20px;
+      }
+
+      .photo-container {
+        width: 100%;
+        height: 200px;
+        border-radius: 12px;
+        overflow: hidden;
+        position: relative;
+        margin-bottom: 10px;
+      }
+
+      .photo-preview {
+        width: 100%;
+        height: 100%;
+        background: url('https://images.unsplash.com/photo-1621351183012-e2f9972dd9bf?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80') no-repeat center;
+        background-size: cover;
+      }
+
+      .annotation-indicator {
+        position: absolute;
+        top: 30%;
+        left: 20%;
+        width: 60%;
+        height: 40%;
+        border: 2px dashed #007aff;
+        border-radius: 4px;
+        pointer-events: none;
+      }
+
+      /* 问题区域 */
+      .questions-section {
+        margin-bottom: 20px;
+      }
+
+      .section-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: #333;
+      }
+
+      .question-card {
+        background-color: white;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 12px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        border: 1px solid rgba(0, 0, 0, 0.05);
+      }
+
+      .question-card.selected {
+        border: 2px solid #007aff;
+      }
+
+      .question-text {
+        font-size: 16px;
+        color: #333;
+        margin-bottom: 10px;
+      }
+
+      .question-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+        color: #666;
+      }
+
+      .question-type {
+        background-color: #e8f4fd;
+        color: #007aff;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-weight: 500;
+      }
+
+      /* 自定义问题区域 */
+      .custom-question {
+        margin-bottom: 20px;
+      }
+
+      .input-container {
+        background-color: white;
+        border-radius: 12px;
+        padding: 12px;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        display: flex;
+        align-items: center;
+      }
+
+      .input-field {
+        flex: 1;
+        border: none;
+        padding: 8px;
+        font-size: 16px;
+        outline: none;
+        color: #333;
+      }
+
+      .input-button {
+        width: 40px;
+        height: 40px;
+        border-radius: 20px;
+        background-color: #007aff;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+      }
+
+      /* 底部按钮 */
+      .bottom-button {
+        background-color: #007aff;
+        color: white;
+        padding: 14px;
+        border-radius: 12px;
+        font-size: 16px;
+        font-weight: 600;
+        text-align: center;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- iOS 状态栏 -->
+    <div class="status-bar">
+      <div>9:41</div>
+      <div class="flex space-x-2">
+        <i class="fas fa-signal"></i>
+        <i class="fas fa-wifi"></i>
+        <i class="fas fa-battery-full"></i>
+      </div>
+    </div>
+
+    <!-- 顶部导航栏 -->
+    <div class="navbar">
+      <i class="fas fa-arrow-left text-xl"></i>
+      <div class="nav-title">选择或提问</div>
+      <div style="width: 20px"></div>
+    </div>
+
+    <!-- 内容区域 -->
+    <div class="content">
+      <!-- 照片预览 -->
+      <div class="photo-section">
+        <div class="photo-container">
+          <div class="photo-preview"></div>
+          <div class="annotation-indicator"></div>
+        </div>
+      </div>
+
+      <!-- AI生成的候选问题 -->
+      <div class="questions-section">
+        <div class="section-title">AI推荐问题</div>
+
+        <div class="question-card selected">
+          <div class="question-text">这道数学题如何解答？需要使用什么公式？</div>
+          <div class="question-meta">
+            <div class="question-type">解题</div>
+            <div>AI生成的问题</div>
+          </div>
+        </div>
+
+        <div class="question-card">
+          <div class="question-text">请分析这个数学题的解题步骤和思路</div>
+          <div class="question-meta">
+            <div class="question-type">解题</div>
+            <div>AI生成的问题</div>
+          </div>
+        </div>
+
+        <div class="question-card">
+          <div class="question-text">这个几何问题中的角度关系是怎样的？</div>
+          <div class="question-meta">
+            <div class="question-type">解题</div>
+            <div>AI生成的问题</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 自定义问题 -->
+      <div class="custom-question">
+        <div class="section-title">自定义问题</div>
+
+        <div class="input-container">
+          <input type="text" class="input-field" placeholder="输入你的问题..." />
+          <div class="input-button">
+            <i class="fas fa-arrow-right"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- 确认按钮 -->
+      <div class="bottom-button">确认并开始对话</div>
+    </div>
+  </body>
+</html>

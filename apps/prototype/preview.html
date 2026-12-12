@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI一拍通 - 预览</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #000;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        color: white;
+      }
+
+      /* 状态栏样式 */
+      .status-bar {
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+        font-size: 14px;
+        z-index: 10;
+      }
+
+      /* 照片预览 */
+      .photo-preview {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: url('https://images.unsplash.com/photo-1621351183012-e2f9972dd9bf?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80') no-repeat center;
+        background-size: cover;
+        z-index: -1;
+      }
+
+      /* 顶部导航栏 */
+      .navbar {
+        padding: 54px 16px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: linear-gradient(to bottom, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0) 100%);
+        z-index: 5;
+      }
+
+      /* 底部控制栏 */
+      .bottom-controls {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.6) 0%, rgba(0, 0, 0, 0) 100%);
+      }
+
+      .control-button {
+        padding: 12px 24px;
+        border-radius: 20px;
+        font-size: 16px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .retake-button {
+        background-color: rgba(255, 255, 255, 0.2);
+        color: white;
+      }
+
+      .confirm-button {
+        background-color: #007aff;
+        color: white;
+      }
+
+      /* 功能类型提示 */
+      .function-type {
+        padding: 8px 16px;
+        background-color: rgba(0, 0, 0, 0.5);
+        border-radius: 16px;
+        font-size: 14px;
+        position: absolute;
+        top: 60px;
+        left: 50%;
+        transform: translateX(-50%);
+        backdrop-filter: blur(10px);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- iOS 状态栏 -->
+    <div class="status-bar">
+      <div>9:41</div>
+      <div class="flex space-x-2">
+        <i class="fas fa-signal"></i>
+        <i class="fas fa-wifi"></i>
+        <i class="fas fa-battery-full"></i>
+      </div>
+    </div>
+
+    <!-- 照片预览 -->
+    <div class="photo-preview"></div>
+
+    <!-- 顶部导航栏 -->
+    <div class="navbar">
+      <i class="fas fa-times text-2xl"></i>
+      <i class="fas fa-crop-alt text-2xl"></i>
+    </div>
+
+    <!-- 功能类型提示 -->
+    <div class="function-type">题目解答</div>
+
+    <!-- 底部控制栏 -->
+    <div class="bottom-controls">
+      <div class="control-button retake-button">
+        <i class="fas fa-redo mr-2"></i>
+        重拍
+      </div>
+      <div class="control-button confirm-button">
+        <i class="fas fa-check mr-2"></i>
+        使用照片
+      </div>
+    </div>
+  </body>
+</html>

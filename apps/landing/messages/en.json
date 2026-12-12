@@ -1,0 +1,501 @@
+{
+  "public": {
+    "auth": {
+      "signIn": "Sign in",
+      "signingIn": "Signing in...",
+      "signOut": "Sign out",
+      "failedToSignIn": "Failed to sign in with Github",
+      "loginGithubToManage": "Login to GitHub to manage your Stars",
+      "loginDescription": "After login, you can view, search, and manage all your GitHub starred projects",
+      "githubAuthRequired": "GitHub authorization is required to access your starred list",
+      "loggingIn": "Logging in...",
+      "loginGithub": "Login GitHub",
+      "loading": "Loading..."
+    },
+    "Blog": {
+      "allPosts": "All Posts",
+      "publishedOn": "Published on",
+      "viewTaggedPosts": "View posts tagged {tag}"
+    },
+    "Pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageInfo": "{current} of {total}"
+    }
+  },
+  "support": {
+    "title": "Support & Help Center",
+    "description": "Have questions or need help? We're here to assist you with any questions or issues you might have.",
+    "contactOptions": {
+      "title": "Contact Options",
+      "description": "Choose the contact method that works best for you. We're available to help!",
+      "email": {
+        "title": "Email Support",
+        "description": "Send us an email and our support team will get back to you within 24 hours."
+      },
+      "faq": {
+        "title": "Frequently Asked Questions",
+        "description": "Browse our FAQs to find quick answers to common questions.",
+        "view": "View FAQ Section"
+      }
+    },
+    "form": {
+      "title": "Contact Form",
+      "description": "Fill out this form and we'll get back to you as soon as possible.",
+      "name": {
+        "label": "Your Name",
+        "placeholder": "Enter your name"
+      },
+      "email": {
+        "label": "Email Address",
+        "placeholder": "Enter your email address"
+      },
+      "message": {
+        "label": "Message",
+        "placeholder": "Describe your question or issue in detail..."
+      },
+      "submit": "Send Message",
+      "submitting": "Sending...",
+      "success": {
+        "title": "Message Sent",
+        "description": "Thank you for contacting us. We'll get back to you soon!"
+      }
+    },
+    "response": {
+      "title": "Our Response Time",
+      "description": "We strive to respond to all inquiries as quickly as possible. Here's what you can expect:",
+      "times": {
+        "business": "Business days: Within 24 hours",
+        "weekends": "Weekends: Within 48 hours",
+        "holidays": "Holidays: May take longer"
+      }
+    }
+  },
+  "Manage": {
+    "title": "GitHub Stars Manager",
+    "description": "Manage and organize your GitHub starred repositories",
+    "githubStars": "Your GitHub Stars",
+    "starredReposDescription": "Here are all your starred GitHub repositories. Search, filter, and organize them easily.",
+    "search": {
+      "keyword": "Keyword Search",
+      "ai": "AI Search",
+      "placeholder": "Search repository name, description, language or topics...",
+      "aiPlaceholder": "Describe the project you're looking for, e.g.: I need a tool to monitor Ollama service",
+      "searching": "Searching...",
+      "searchButton": "AI Search",
+      "search": "Search",
+      "updating": "Updating...",
+      "updateData": "Update Data",
+      "lastUpdated": "Last updated:",
+      "quickFilter": "Quick filter:",
+      "searchQuery": "Search:",
+      "noResults": "No matching repositories found",
+      "tryOther": "Try searching with different keywords or descriptions",
+      "clear": "Clear",
+      "pleaseWait": "Please wait, searching your stars...",
+      "aiSearching": "AI is searching...",
+      "aiAnalyzing": "Analyzing your query and finding relevant projects",
+      "quotaInfo": "AI searches today: {current}/{limit} used",
+      "limitReached": "Daily limit reached",
+      "loadingQuota": "Loading search quota info...",
+      "quotaError": "You've used all your AI searches for today ({limit}/day). Resets tomorrow.",
+      "quotaExhausted": "You've used all your AI searches for today. Resets tomorrow.",
+      "searchProcessingFailed": "AI search processing failed, please try again later.",
+      "noResultsFound": "No matching projects found, try using a different description.",
+      "searchFailed": "AI search processing failed, please try again later.",
+      "preliminaryResults": "Preliminary results",
+      "noDescription": "No description",
+      "loadingMore": "Loading more...",
+      "found": "Found",
+      "results": "results",
+      "resultsForQuery": "results for query:",
+      "matchReason": "Match Reason",
+      "noStarredRepos": "You haven't starred any GitHub repositories yet",
+      "starSomeRepos": "Star some projects on GitHub to see them here",
+      "aiIntro": "AI Intelligent Search",
+      "aiInstructions": "Enter a description of what you're looking for above, such as: I need a tool to monitor system performance, or a framework for building AI chatbots.",
+      "readyToSearch": "Ready for AI Search",
+      "pressEnterToStart": "Press Enter to start searching, or click the search button",
+      "error": {
+        "title": "Error Occurred",
+        "retry": "Retry"
+      },
+      "quickExamples": {
+        "monitoring": "Ollama monitoring tools",
+        "aiFramework": "Frameworks for building AI apps",
+        "dataViz": "Data visualization libraries",
+        "microservices": "Microservices architecture tools"
+      },
+      "cache": {
+        "updating": "Updating local cache",
+        "fetchingData": "Getting your starred project data from GitHub",
+        "progress": "Got {count} repositories",
+        "checking": "Checking local cache",
+        "loadingData": "Loading your previous starred project data"
+      }
+    }
+  },
+  "saas_one": {
+    "header": {
+      "brand": {
+        "title": "AI OneShotAI - Photo Recognition Smart Assistant",
+        "avatar": {
+          "src": "/imgs/logo.png",
+          "title": "AI OneShotAI - Photo Recognition Smart Assistant"
+        },
+        "url": "/"
+      },
+      "nav": {
+        "items": [
+          {
+            "title": "Support",
+            "url": "/support",
+            "target": "_self"
+          }
+        ]
+      },
+      "buttons": [
+        {
+          "title": "Try Now",
+          "url": "/api/auth/signin",
+          "target": "_self"
+        }
+      ]
+    },
+    "hero": {
+      "title": "Take a Photo, Smart Analysis, Instant Understanding",
+      "description": "With AI OneShotAI, just take a photo and AI instantly analyzes the content and provides answers, supporting English learning, study assistance, avatar generation and more",
+      "image": {
+        "src": "/imgs/hero.png",
+        "title": "AI OneShotAI App Demo"
+      },
+      "tip": "Photo questions, intelligent answers, multi-turn dialogues, get AI expert analysis anytime, anywhere",
+      "image_position": "right",
+      "text_align": "left",
+      "downloadButton": "Get on App Store",
+      "buttons": [
+        {
+          "title": "Download Now",
+          "url": "/download",
+          "target": "_blank"
+        },
+        {
+          "title": "View Demo",
+          "url": "https://demo.aiyipaitong.com",
+          "target": "_blank",
+          "theme": "outline"
+        }
+      ],
+      "show_happy_users": true,
+      "show_proof": true
+    },
+    "section": {
+      "items": [
+        {
+          "name": "what",
+          "title": "Why Choose AI OneShotAI?",
+          "description": "AI OneShotAI provides efficient photo recognition and intelligent answers for multiple application scenarios.",
+          "image": {
+            "src": "/imgs/section-1.png"
+          },
+          "image_position": "left",
+          "text_align": "center",
+          "items": [
+            {
+              "title": "Convenient Photo Experience",
+              "description": "Start taking photos immediately when launching the app, no extra operations needed, get AI answers quickly."
+            },
+            {
+              "title": "Multiple Function Types",
+              "description": "Support English learning, study assistance, avatar generation and other application scenarios."
+            },
+            {
+              "title": "Smooth Multi-turn Dialogue",
+              "description": "Support continuous questioning and in-depth communication based on images, AI always maintains context understanding."
+            }
+          ]
+        },
+        {
+          "name": "why",
+          "title": "Powerful AI Features",
+          "description": "Accurately understand image content and provide professional answers with multimodal AI technology.",
+          "image": {
+            "src": "/imgs/section-2.png"
+          },
+          "image_position": "right",
+          "text_align": "center",
+          "items": [
+            {
+              "title": "Text Intelligent Generation",
+              "description": "Generate structured Markdown format text answers, support multi-turn dialogue for in-depth discussion."
+            },
+            {
+              "title": "Image Creative Generation",
+              "description": "Generate teaching images, artistic style avatars and other image content to meet creative needs."
+            },
+            {
+              "title": "Multiple Themes Coverage",
+              "description": "Cover professional functions in multiple themes including study assistance, English learning, and avatar generation."
+            }
+          ]
+        },
+        {
+          "name": "how",
+          "title": "Three Simple Steps to Experience AI Assistant",
+          "description": "The process is simple and intuitive:",
+          "image": {
+            "src": "/imgs/section-3.png"
+          },
+          "image_position": "left",
+          "text_align": "center",
+          "items": [
+            {
+              "title": "1. Take Photo or Select Image",
+              "description": "Take a photo directly when opening the app, or select from your album."
+            },
+            {
+              "title": "2. Choose Function",
+              "description": "Select function types such as study assistance, English translation, avatar generation, etc."
+            },
+            {
+              "title": "3. Get Answer",
+              "description": "AI intelligently analyzes image content and immediately provides professional answers or generates images."
+            }
+          ],
+          "buttons": [
+            {
+              "title": "Try Now 👉",
+              "url": "#download-app",
+              "target": "_self"
+            }
+          ]
+        }
+      ]
+    },
+    "feature": {
+      "title": "Rich Variety of Function Types",
+      "description": "AI OneShotAI provides multiple function types to meet your needs in different scenarios.",
+      "tip": "All functions are continuously updated and optimized, members can enjoy more advanced features",
+      "items": [
+        {
+          "title": "Study Assistance",
+          "description": "Take photos of study materials to get answers and explanations, helping you learn more efficiently.",
+          "avatar": {
+            "src": "/imgs/icons/1.svg"
+          }
+        },
+        {
+          "title": "English Learning Assistant",
+          "description": "Including English translation, scene learning and word cards functions, making English learning more intuitive and efficient.",
+          "avatar": {
+            "src": "/imgs/icons/2.svg"
+          }
+        },
+        {
+          "title": "AI Avatar Generation",
+          "description": "Provide various style avatar generation, including 3D figurine, Ghibli style, Q version style and other special avatars.",
+          "avatar": {
+            "src": "/imgs/icons/3.svg"
+          }
+        },
+        {
+          "title": "More Functions Coming Soon",
+          "description": "We will continue to launch more practical functions, and members can experience advanced features first.",
+          "avatar": {
+            "src": "/imgs/icons/4.svg"
+          }
+        }
+      ]
+    },
+    "cta": {
+      "title": "Ready to Experience AI OneShotAI?",
+      "description": "Download the app now and start a new experience in intelligent analysis!",
+      "buttons": [
+        {
+          "title": "Download Now",
+          "url": "/download",
+          "target": "_blank"
+        }
+      ]
+    },
+    "testimonial": {
+      "title": "User Reviews",
+      "description": "See what other users say about AI OneShotAI.",
+      "items": [
+        {
+          "name": "Wang Xiaoming",
+          "title": "English Learner",
+          "description": "The English translation and word card functions help me quickly understand English content, greatly improving my learning efficiency.",
+          "avatar": {
+            "src": "/imgs/avatars/avatar-1.png"
+          }
+        },
+        {
+          "name": "Li Xiaohua",
+          "title": "High School Student",
+          "description": "The study assistance function helps me quickly solve difficult problems in learning, improving my learning efficiency.",
+          "avatar": {
+            "src": "/imgs/avatars/avatar-2.png"
+          }
+        },
+        {
+          "name": "Zhang Wei",
+          "title": "Designer",
+          "description": "The avatar generation function is very creative, with various styles that are beautiful, providing unique avatars for my social accounts.",
+          "avatar": {
+            "src": "/imgs/avatars/avatar-3.png"
+          }
+        }
+      ]
+    },
+    "faq": {
+      "title": "Frequently Asked Questions",
+      "description": "Common questions about AI OneShotAI",
+      "items": [
+        {
+          "title": "What functions does AI OneShotAI support?",
+          "description": "Currently supports study assistance, English translation, English scene learning, English word cards, various style avatar generation and other functions. More new functions will be added in the future."
+        },
+        {
+          "title": "What benefits does membership subscription provide?",
+          "description": "Members can unlock advanced functions, enjoy the privilege of using new functions first, and get a better user experience. We offer monthly and yearly subscription plans."
+        },
+        {
+          "title": "Where are the photos saved after taking them?",
+          "description": "Your photos are temporarily used for AI analysis and won't be permanently stored after analysis is completed. You can choose to save the generated image results to your device album."
+        },
+        {
+          "title": "How to restore purchased membership benefits?",
+          "description": "In the settings page, you can find the \"Restore Purchase\" option. After clicking, the system will automatically retrieve and restore your previously purchased membership benefits."
+        },
+        {
+          "title": "Does AI OneShotAI support offline use?",
+          "description": "Currently AI OneShotAI requires a network connection for image analysis. We are developing some offline functions that will be introduced in future versions."
+        }
+      ]
+    },
+    "footer": {
+      "brand": {
+        "title": "AI OneShotAI",
+        "description": "Photo recognition, AI intelligent analysis, instant understanding.",
+        "avatar": {
+          "src": "/imgs/logo.png",
+          "title": "AI OneShotAI"
+        },
+        "url": "/"
+      },
+      "badge_disabled": false,
+      "copyright": "© 2025 AI OneShotAI • All rights reserved.",
+      "social": {
+        "items": [
+          {
+            "title": "GitHub",
+            "url": "https://github.com/aiyipaitong",
+            "target": "_blank"
+          },
+          {
+            "title": "Twitter",
+            "url": "https://x.com/aiyipaitong",
+            "target": "_blank"
+          },
+          {
+            "title": "Discord",
+            "url": "https://discord.gg/aiyipaitong",
+            "target": "_blank"
+          },
+          {
+            "title": "Email",
+            "url": "mailto:support@aiyipaitong.com",
+            "target": "_self"
+          }
+        ]
+      },
+      "nav": {
+        "items": [
+          {
+            "title": "Legal",
+            "children": [
+              {
+                "title": "Privacy Policy",
+                "url": "/privacy-policy"
+              },
+              {
+                "title": "Terms of Service",
+                "url": "/terms-of-service"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "usecase": {
+      "description": "User's favorite AI photo solution",
+      "items": [
+        {
+          "image": {
+            "src": "/imgs/logos/1.svg",
+            "title": "Company 1"
+          }
+        }
+      ]
+    }
+  },
+  "price_onetime": {
+    "title": "Membership Subscription Plans",
+    "description": "Choose the perfect membership plan for your needs and unlock all premium features",
+    "tip": "Members can enjoy all features and priority access to new features",
+    "plans": [
+      {
+        "name": "Monthly Membership",
+        "description": "Perfect for short-term trial users",
+        "price": "$4.99/month",
+        "credits": "30 days access",
+        "features": [
+          "Complete access to all function types",
+          "Unlimited multi-turn conversations",
+          "Priority access to new features",
+          "Member-exclusive customer support"
+        ],
+        "buttonText": "Subscribe Now",
+        "popular": false
+      },
+      {
+        "name": "Annual Membership",
+        "description": "Best choice for long-term users",
+        "price": "$39.99/year",
+        "originalPrice": "$49.99/year",
+        "credits": "365 days access",
+        "features": [
+          "Complete access to all function types",
+          "Unlimited multi-turn conversations",
+          "Priority access to new features",
+          "Member-exclusive customer support",
+          "Best value price"
+        ],
+        "buttonText": "Subscribe Now",
+        "popular": true
+      }
+    ],
+    "faq": [
+      {
+        "question": "Will subscriptions automatically renew?",
+        "answer": "Yes, subscriptions will automatically renew when they expire. You can cancel auto-renewal at any time in settings."
+      },
+      {
+        "question": "How to restore purchased membership?",
+        "answer": "Click \"Restore Purchase\" in the settings page, and the system will automatically retrieve and restore your membership benefits."
+      },
+      {
+        "question": "Can I change subscription plans?",
+        "answer": "Yes, you can change subscription plans at any time. The new plan will take effect after your current subscription expires."
+      },
+      {
+        "question": "What payment methods are supported?",
+        "answer": "We support standard payment methods from App Store and Google Play, including credit cards, Apple Pay, Google Pay, and other popular payment options."
+      }
+    ]
+  },
+  "loading": "Loading...",
+  "title": "AI OneShotAI",
+  "description": "Photo recognition, AI intelligent analysis, instant understanding"
+}

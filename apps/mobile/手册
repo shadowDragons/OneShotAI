@@ -1,0 +1,86 @@
+# 模拟器退出应用
+
+双击home
+
+# 新增沙盒账号
+
+1. 在这里创建 https://appstoreconnect.apple.com/access/users/sandbox
+2. 验证邮箱	
+3. 需要登陆一次 https://www.icloud.com
+
+# 测试，需要在ios物理机
+测试，需要在ios物理机，设置好沙盒账号
+
+# 原生模块调试
+
+1. 构建开发客户端应用 - 使用 `eas build --profile development --platform ios`
+
+这个命令会在Expo的云服务器上构建一个包含所有原生依赖和模块的iOS应用
+构建完成后，你需要下载并安装这个应用到你的iOS设备上
+
+这个时候会拿到二维码，用开发客户端扫描二维码即可安装，安装后打开应用。
+
+2.启动开发服务器连接开发客户端 - 使用 `npx expo start --dev-client`
+
+这个命令启动开发服务器，让你已安装的开发客户端应用可以连接到这个服务器
+连接后，你可以实时更新JavaScript代码进行开发
+
+
+## 后续支持
+
+expo 图片预览下载
+
+```
+https://docs.expo.dev/versions/latest/sdk/image/
+```
+
+AI 流式
+
+```
+FWIW, The upcoming Expo SDK 52 will have an expo/fetch to support streaming.
+reference code:
+
+expo/apps/test-suite/tests/Fetch.ts
+
+Line 1 in 89397f4
+
+ import { fetch } from 'expo/fetch'; 
+
+expo/apps/test-suite/tests/Fetch.ts
+
+Lines 150 to 172 in 89397f4
+
+ describe('Streaming', () => { 
+   setupTestTimeout(t); 
+  
+   it('should stream response', async () => { 
+     const resp = await fetch('https://httpbin.org/drip?numbytes=512&duration=2', { 
+       headers: { 
+         Accept: 'text/event-stream', 
+       }, 
+     }); 
+     const reader = resp.body.getReader(); 
+     const chunks = []; 
+     while (true) { 
+       const { done, value } = await reader.read(); 
+       if (done) { 
+         break; 
+       } 
+       chunks.push(value); 
+     } 
+     expect(chunks.length).toBeGreaterThan(3); 
+     const buffer = new Uint8Array(chunks.reduce((acc, chunk) => acc + chunk.length, 0)); 
+     expect(buffer.length).toBe(512); 
+   }); 
+ }); 
+ ```
+
+ # 提交商店
+
+构建正式版本
+
+ `eas build --profile production --platform ios`
+
+提交商店
+
+ `eas submit`

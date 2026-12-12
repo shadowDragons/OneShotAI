@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI一拍通 - 对话</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f5f5f7;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      /* 状态栏样式 */
+      .status-bar {
+        height: 44px;
+        background-color: #000;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+        font-size: 14px;
+        z-index: 10;
+      }
+
+      /* 顶部导航栏 */
+      .navbar {
+        padding: 10px 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: #f5f5f7;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+      }
+
+      .nav-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #333;
+      }
+
+      .nav-button {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        color: #007aff;
+      }
+
+      /* 内容区域 */
+      .content {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* 照片卡片 */
+      .photo-card {
+        background-color: white;
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 16px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      }
+
+      .photo-container {
+        width: 100%;
+        height: 180px;
+        position: relative;
+      }
+
+      .photo-preview {
+        width: 100%;
+        height: 100%;
+        background: url('https://images.unsplash.com/photo-1621351183012-e2f9972dd9bf?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80') no-repeat center;
+        background-size: cover;
+      }
+
+      .annotation-indicator {
+        position: absolute;
+        top: 30%;
+        left: 20%;
+        width: 60%;
+        height: 40%;
+        border: 2px dashed #007aff;
+        border-radius: 4px;
+        pointer-events: none;
+      }
+
+      .photo-caption {
+        padding: 12px;
+        border-top: 1px solid #f0f0f0;
+        font-size: 14px;
+        color: #666;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      /* 消息气泡 */
+      .message {
+        max-width: 80%;
+        margin-bottom: 16px;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .message-user {
+        align-self: flex-end;
+      }
+
+      .message-ai {
+        align-self: flex-start;
+      }
+
+      .message-bubble {
+        padding: 12px 16px;
+        border-radius: 18px;
+        font-size: 16px;
+        line-height: 1.4;
+        margin-bottom: 4px;
+      }
+
+      .message-user .message-bubble {
+        background-color: #007aff;
+        color: white;
+        border-bottom-right-radius: 4px;
+      }
+
+      .message-ai .message-bubble {
+        background-color: #e5e5ea;
+        color: #333;
+        border-bottom-left-radius: 4px;
+      }
+
+      .message-time {
+        font-size: 12px;
+        color: #8e8e93;
+        margin-top: 2px;
+      }
+
+      .message-user .message-time {
+        align-self: flex-end;
+      }
+
+      .message-ai .message-time {
+        align-self: flex-start;
+      }
+
+      /* 底部输入框 */
+      .input-area {
+        padding: 12px 16px;
+        background-color: #f5f5f7;
+        border-top: 1px solid rgba(0, 0, 0, 0.1);
+        display: flex;
+        align-items: center;
+      }
+
+      .input-container {
+        flex: 1;
+        background-color: white;
+        border-radius: 18px;
+        padding: 8px 12px;
+        margin-right: 10px;
+        display: flex;
+        align-items: center;
+        border: 1px solid rgba(0, 0, 0, 0.1);
+      }
+
+      .input-field {
+        flex: 1;
+        border: none;
+        padding: 6px;
+        font-size: 16px;
+        outline: none;
+        color: #333;
+        background: transparent;
+      }
+
+      .send-button {
+        width: 36px;
+        height: 36px;
+        border-radius: 18px;
+        background-color: #007aff;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+      }
+
+      .action-button {
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #8e8e93;
+        font-size: 18px;
+        margin-right: 8px;
+      }
+
+      /* AI思考状态 */
+      .thinking {
+        display: flex;
+        align-items: center;
+        padding: 8px 16px;
+        font-size: 14px;
+        color: #8e8e93;
+        margin-bottom: 16px;
+      }
+
+      .thinking-dots {
+        display: flex;
+        margin-left: 8px;
+      }
+
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 3px;
+        background-color: #8e8e93;
+        margin: 0 2px;
+        animation: pulse 1.5s infinite;
+      }
+
+      .dot:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+
+      .dot:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+          opacity: 1;
+        }
+        50% {
+          transform: scale(1.2);
+          opacity: 0.5;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- iOS 状态栏 -->
+    <div class="status-bar">
+      <div>9:41</div>
+      <div class="flex space-x-2">
+        <i class="fas fa-signal"></i>
+        <i class="fas fa-wifi"></i>
+        <i class="fas fa-battery-full"></i>
+      </div>
+    </div>
+
+    <!-- 顶部导航栏 -->
+    <div class="navbar">
+      <div class="nav-button">
+        <i class="fas fa-arrow-left"></i>
+      </div>
+      <div class="nav-title">数学题解答</div>
+      <div class="nav-button">
+        <i class="fas fa-ellipsis-h"></i>
+      </div>
+    </div>
+
+    <!-- 对话内容区域 -->
+    <div class="content">
+      <!-- 照片卡片 -->
+      <div class="photo-card">
+        <div class="photo-container">
+          <div class="photo-preview"></div>
+          <div class="annotation-indicator"></div>
+        </div>
+        <div class="photo-caption">
+          <div>题目解答 · 今天 10:30</div>
+          <i class="fas fa-chevron-down text-gray-500"></i>
+        </div>
+      </div>
+
+      <!-- 对话消息 -->
+      <div class="message message-user">
+        <div class="message-bubble">这道数学题如何解答？需要使用什么公式？</div>
+        <div class="message-time">10:31</div>
+      </div>
+
+      <div class="message message-ai">
+        <div class="message-bubble">
+          这道题是一个关于三角函数的问题。根据图片中的三角形，我们需要使用余弦定理来解决。<br /><br />
+
+          首先，我们有:<br />
+          - 边 a = 5 cm<br />
+          - 边 b = 7 cm<br />
+          - 角 C = 60°<br /><br />
+
+          余弦定理的公式是：c² = a² + b² - 2ab·cos(C)<br /><br />
+
+          代入数值：<br />
+          c² = 5² + 7² - 2×5×7×cos(60°)<br />
+          c² = 25 + 49 - 70×0.5<br />
+          c² = 74 - 35<br />
+          c² = 39<br />
+          c = √39 ≈ 6.24 cm<br /><br />
+
+          因此，第三边的长度约为 6.24 厘米。
+        </div>
+        <div class="message-time">10:31</div>
+      </div>
+
+      <div class="message message-user">
+        <div class="message-bubble">请解释一下为什么在这里使用余弦定理而不是正弦定理？</div>
+        <div class="message-time">10:32</div>
+      </div>
+
+      <!-- AI思考状态 -->
+      <div class="thinking">
+        <div>AI正在思考</div>
+        <div class="thinking-dots">
+          <div class="dot"></div>
+          <div class="dot"></div>
+          <div class="dot"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 底部输入框 -->
+    <div class="input-area">
+      <div class="input-container">
+        <div class="action-button">
+          <i class="fas fa-plus"></i>
+        </div>
+        <input type="text" class="input-field" placeholder="输入消息..." />
+        <div class="action-button">
+          <i class="fas fa-image"></i>
+        </div>
+      </div>
+      <div class="send-button">
+        <i class="fas fa-paper-plane"></i>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI一拍通 - 历史记录</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f5f5f7;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      /* 状态栏样式 */
+      .status-bar {
+        height: 44px;
+        background-color: #000;
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+        font-size: 14px;
+        z-index: 10;
+      }
+
+      /* 内容区域 */
+      .content {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px;
+      }
+
+      /* 底部标签栏 */
+      .tab-bar {
+        height: 83px;
+        background-color: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid rgba(0, 0, 0, 0.1);
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        padding-bottom: 30px;
+      }
+
+      .tab-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        color: #8e8e93;
+        font-size: 10px;
+      }
+
+      .tab-item.active {
+        color: #007aff;
+      }
+
+      .tab-icon {
+        font-size: 22px;
+        margin-bottom: 4px;
+      }
+
+      /* 历史记录标题栏 */
+      .header {
+        padding: 0 0 16px 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .page-title {
+        font-size: 28px;
+        font-weight: bold;
+        color: #333;
+      }
+
+      .action-button {
+        width: 40px;
+        height: 40px;
+        border-radius: 20px;
+        background-color: rgba(0, 0, 0, 0.05);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #333;
+        font-size: 18px;
+      }
+
+      /* 分段控制器 */
+      .segmented-control {
+        display: flex;
+        background-color: rgba(0, 0, 0, 0.05);
+        border-radius: 8px;
+        padding: 2px;
+        margin-bottom: 20px;
+      }
+
+      .segment {
+        flex: 1;
+        text-align: center;
+        padding: 10px 0;
+        font-size: 14px;
+        font-weight: 500;
+        color: #666;
+        border-radius: 6px;
+      }
+
+      .segment.active {
+        background-color: white;
+        color: #333;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+      }
+
+      /* 历史会话卡片 */
+      .session-card {
+        background-color: white;
+        border-radius: 12px;
+        overflow: hidden;
+        margin-bottom: 16px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      }
+
+      .session-header {
+        display: flex;
+        padding: 12px 16px;
+        align-items: center;
+        border-bottom: 1px solid #f0f0f0;
+      }
+
+      .session-type-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        margin-right: 12px;
+      }
+
+      .session-info {
+        flex: 1;
+      }
+
+      .session-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #333;
+        margin-bottom: 4px;
+      }
+
+      .session-date {
+        font-size: 12px;
+        color: #8e8e93;
+      }
+
+      .session-chevron {
+        color: #c7c7cc;
+        font-size: 14px;
+      }
+
+      .session-content {
+        padding: 16px;
+        display: flex;
+      }
+
+      .session-thumbnail {
+        width: 60px;
+        height: 60px;
+        border-radius: 6px;
+        overflow: hidden;
+        margin-right: 12px;
+        background-size: cover;
+        background-position: center;
+        flex-shrink: 0;
+      }
+
+      .session-messages {
+        flex: 1;
+        font-size: 14px;
+        color: #666;
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        line-height: 1.4;
+      }
+
+      /* 空状态 */
+      .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        color: #8e8e93;
+        text-align: center;
+        padding: 32px;
+      }
+
+      .empty-icon {
+        font-size: 64px;
+        margin-bottom: 16px;
+        color: #c7c7cc;
+      }
+
+      .empty-title {
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: #333;
+      }
+
+      .empty-description {
+        font-size: 16px;
+        color: #8e8e93;
+        margin-bottom: 24px;
+      }
+
+      .empty-button {
+        background-color: #007aff;
+        color: white;
+        padding: 12px 24px;
+        border-radius: 20px;
+        font-size: 16px;
+        font-weight: 500;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- iOS 状态栏 -->
+    <div class="status-bar">
+      <div>9:41</div>
+      <div class="flex space-x-2">
+        <i class="fas fa-signal"></i>
+        <i class="fas fa-wifi"></i>
+        <i class="fas fa-battery-full"></i>
+      </div>
+    </div>
+
+    <!-- 内容区域 -->
+    <div class="content">
+      <!-- 标题栏 -->
+      <div class="header">
+        <div class="page-title">历史记录</div>
+        <div class="action-button">
+          <i class="fas fa-search"></i>
+        </div>
+      </div>
+
+      <!-- 分段控制器 -->
+      <div class="segmented-control">
+        <div class="segment active">全部</div>
+        <div class="segment">解题</div>
+        <div class="segment">翻译</div>
+        <div class="segment">计算</div>
+      </div>
+
+      <!-- 历史会话列表 -->
+      <div class="session-card">
+        <div class="session-header">
+          <div class="session-type-icon" style="background-color: #e8f4fd; color: #0080ff">
+            <i class="fas fa-question-circle"></i>
+          </div>
+          <div class="session-info">
+            <div class="session-title">数学题解答</div>
+            <div class="session-date">今天 10:30</div>
+          </div>
+          <i class="fas fa-chevron-right session-chevron"></i>
+        </div>
+        <div class="session-content">
+          <div
+            class="session-thumbnail"
+            style="background-image: url('https://images.unsplash.com/photo-1621351183012-e2f9972dd9bf?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')"
+          ></div>
+          <div class="session-messages">
+            这道题是一个关于三角函数的问题。根据图片中的三角形，我们需要使用余弦定理来解决。首先，我们有: 边 a = 5 cm, 边 b = 7 cm, 角 C = 60°...
+          </div>
+        </div>
+      </div>
+
+      <div class="session-card">
+        <div class="session-header">
+          <div class="session-type-icon" style="background-color: #fff4e8; color: #ff8c00">
+            <i class="fas fa-language"></i>
+          </div>
+          <div class="session-info">
+            <div class="session-title">英文文章翻译</div>
+            <div class="session-date">昨天 15:45</div>
+          </div>
+          <i class="fas fa-chevron-right session-chevron"></i>
+        </div>
+        <div class="session-content">
+          <div
+            class="session-thumbnail"
+            style="background-image: url('https://images.unsplash.com/photo-1455390582262-044cdead277a?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')"
+          ></div>
+          <div class="session-messages">
+            原文：The importance of artificial intelligence in modern society cannot be overstated... 翻译：人工智能在现代社会中的重要性怎么强调都不为过...
+          </div>
+        </div>
+      </div>
+
+      <div class="session-card">
+        <div class="session-header">
+          <div class="session-type-icon" style="background-color: #f0f8ed; color: #4caf50">
+            <i class="fas fa-calculator"></i>
+          </div>
+          <div class="session-info">
+            <div class="session-title">复杂方程计算</div>
+            <div class="session-date">3天前</div>
+          </div>
+          <i class="fas fa-chevron-right session-chevron"></i>
+        </div>
+        <div class="session-content">
+          <div
+            class="session-thumbnail"
+            style="background-image: url('https://images.unsplash.com/photo-1635372722656-389f87a941db?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80')"
+          ></div>
+          <div class="session-messages">
+            对于方程 3x² + 5x - 2 = 0，我们可以使用二次方程求根公式。计算过程如下：a = 3, b = 5, c = -2。Δ = b² - 4ac = 5² - 4×3×(-2) = 25 + 24 = 49...
+          </div>
+        </div>
+      </div>
+
+      <!-- 可以显示或隐藏的空状态
+        <div class="empty-state" style="display: none;">
+            <i class="fas fa-history empty-icon"></i>
+            <div class="empty-title">暂无历史记录</div>
+            <div class="empty-description">你的对话记录将会显示在这里</div>
+            <div class="empty-button">开始拍照提问</div>
+        </div>
+        -->
+    </div>
+
+    <!-- 底部标签栏 -->
+    <div class="tab-bar">
+      <div class="tab-item">
+        <i class="fas fa-home tab-icon"></i>
+        <span>首页</span>
+      </div>
+      <div class="tab-item">
+        <i class="fas fa-camera tab-icon"></i>
+        <span>拍照</span>
+      </div>
+      <div class="tab-item active">
+        <i class="fas fa-history tab-icon"></i>
+        <span>历史</span>
+      </div>
+      <div class="tab-item">
+        <i class="fas fa-cog tab-icon"></i>
+        <span>设置</span>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,143 @@
+{
+  "version": "1.0",
+  "routes": [
+    {
+      "id": "oneShotAI",
+      "pattern": "**/*.{js,jsx,ts,tsx}",
+      "rules": [
+        {
+          "pattern": {
+            "type": "component",
+            "name": "CameraScreen"
+          },
+          "explanations": [
+            "Component for handling camera capture functionality",
+            "Integrates with Expo Camera API",
+            "Includes flash control, camera flip, and photo capture"
+          ]
+        },
+        {
+          "pattern": {
+            "type": "component",
+            "name": "AnnotationScreen"
+          },
+          "explanations": [
+            "Screen for user to annotate captured images",
+            "Implements drawing tools for marking important areas",
+            "Manages annotation data to be sent with the image"
+          ]
+        },
+        {
+          "pattern": {
+            "type": "component",
+            "name": "AIProcessingScreen"
+          },
+          "explanations": [
+            "Handles loading state while image is being processed",
+            "Animates 'AI processing' feedback to user",
+            "Manages timeout and retry logic"
+          ]
+        },
+        {
+          "pattern": {
+            "type": "component",
+            "name": "QuestionSelectionScreen"
+          },
+          "explanations": [
+            "Displays AI-generated candidate questions",
+            "Allows selection or custom question input",
+            "Transitions to chat interface"
+          ]
+        },
+        {
+          "pattern": {
+            "type": "component",
+            "name": "ChatScreen"
+          },
+          "explanations": [
+            "Multi-turn conversation interface",
+            "Maintains image context throughout the conversation",
+            "Manages message history and state"
+          ]
+        },
+        {
+          "pattern": {
+            "type": "hook",
+            "name": "useCamera"
+          },
+          "explanations": [
+            "Custom hook for camera permissions and functionality",
+            "Manages camera state and settings",
+            "Handles photo capture and temporary storage"
+          ]
+        },
+        {
+          "pattern": {
+            "type": "hook",
+            "name": "useAnnotation"
+          },
+          "explanations": [
+            "Hook for annotation drawing functionality",
+            "Manages annotation state and user interactions",
+            "Processes annotation data for API submission"
+          ]
+        },
+        {
+          "pattern": {
+            "type": "service",
+            "name": "aiService"
+          },
+          "explanations": [
+            "Service for communicating with AI model API",
+            "Handles image upload, annotation data, and conversation context",
+            "Manages response parsing and error handling"
+          ]
+        },
+        {
+          "pattern": {
+            "type": "context",
+            "name": "SessionContext"
+          },
+          "explanations": [
+            "Context provider for maintaining session state",
+            "Stores image data, annotations, and conversation history",
+            "Provides session persistence across screens"
+          ]
+        },
+        {
+          "pattern": {
+            "type": "util",
+            "name": "imageUtils"
+          },
+          "explanations": [
+            "Utility functions for image processing",
+            "Handles image compression, format conversion, and optimization",
+            "Prepares images for API submission"
+          ]
+        },
+        {
+          "pattern": {
+            "type": "navigation",
+            "name": "AppNavigator"
+          },
+          "explanations": [
+            "Main navigation structure for the application",
+            "Defines the flow between screens",
+            "Handles navigation state and transitions"
+          ]
+        },
+        {
+          "pattern": {
+            "type": "config",
+            "name": "apiConfig"
+          },
+          "explanations": [
+            "Configuration for AI model API endpoints",
+            "Contains API keys and environment settings",
+            "Defines request timeouts and retry policies"
+          ]
+        }
+      ]
+    }
+  ]
+}
